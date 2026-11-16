@@ -1,5 +1,5 @@
 from django.apps import AppConfig
 
 
-class ModulenameConfig(AppConfig):
-    name = 'moduleName'
+class homeConfig(AppConfig):
+    name = 'home'
