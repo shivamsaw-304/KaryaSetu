@@ -1,0 +1,288 @@
+.ks-navbar {
+  width: 100%;
+  background-color: var(--ks-bg-nav);
+}
+
+.ks-navbar__inner {
+  max-width: 1440px;
+  min-height: 96px;
+  margin: 0 auto;
+  padding: 14px 61px 14px 84px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.ks-navbar__left {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  min-width: 0;
+}
+
+.ks-navbar__brand {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.ks-navbar__logo-box {
+  position: relative;
+  width: 79px;
+  height: 68px;
+  border-radius: 10px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.ks-navbar__logo-img {
+  position: absolute;
+  height: 202.1%;
+  width: 163.62%;
+  left: -31.98%;
+  top: -15.49%;
+  max-width: none;
+  pointer-events: none;
+}
+
+.ks-navbar__wordmark {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.ks-navbar__wordmark-primary {
+  color: var(--ks-blue-brand);
+}
+
+.ks-navbar__wordmark-accent {
+  color: var(--ks-orange-brand);
+}
+
+.ks-navbar__location-wrap {
+  position: relative;
+}
+
+.ks-navbar__location {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  width: 174px;
+  min-height: 44px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+}
+
+.ks-navbar__location-title {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 22px;
+  color: var(--ks-blue-primary);
+}
+
+.ks-navbar__location-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.ks-navbar__location-sub {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  color: var(--ks-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ks-navbar__location-caret {
+  font-size: 16px;
+  line-height: 22px;
+  color: var(--ks-blue-primary);
+  flex-shrink: 0;
+}
+
+.ks-navbar__location-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  width: 210px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--ks-bg-surface);
+  border: 1px solid var(--ks-border-card);
+  border-radius: 12px;
+  box-shadow: 0 10px 24px rgba(16, 43, 86, 0.12);
+  z-index: 20;
+}
+
+.ks-navbar__location-option {
+  width: 100%;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ks-blue-dark);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ks-navbar__location-option:hover,
+.ks-navbar__location-option.is-selected {
+  background-color: #edf3fc;
+  color: var(--ks-blue-primary);
+}
+
+.ks-navbar__links {
+  display: flex;
+  align-items: center;
+  gap: 52px;
+}
+
+.ks-navbar__link {
+  padding: 4px 0;
+  border: none;
+  background: transparent;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 21px;
+  color: var(--ks-blue-primary);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.15s ease;
+}
+
+.ks-navbar__link:hover {
+  color: var(--ks-orange-active);
+}
+
+.ks-navbar__link.is-active {
+  color: var(--ks-orange-active);
+}
+
+.ks-navbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 27px;
+  flex-shrink: 0;
+}
+
+.ks-navbar__btn {
+  height: 48px;
+  border-radius: 24px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 21px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.ks-navbar__btn:hover {
+  opacity: 0.92;
+}
+
+.ks-navbar__btn:active {
+  transform: translateY(1px);
+}
+
+.ks-navbar__btn--login {
+  width: 94px;
+  background-color: var(--ks-bg-surface);
+  border: 1px solid var(--ks-border-login);
+  color: var(--ks-blue-primary);
+}
+
+.ks-navbar__btn--signup {
+  width: 140px;
+  background-color: var(--ks-orange-brand);
+  border: none;
+  color: var(--ks-blue-dark);
+}
+
+@media (max-width: 1200px) {
+  .ks-navbar__inner {
+    padding: 14px 32px;
+  }
+
+  .ks-navbar__left {
+    gap: 20px;
+  }
+
+  .ks-navbar__links {
+    gap: 28px;
+  }
+
+  .ks-navbar__actions {
+    gap: 14px;
+  }
+}
+
+@media (max-width: 960px) {
+  .ks-navbar__inner {
+    flex-wrap: wrap;
+    padding: 16px 24px;
+    gap: 14px;
+  }
+
+  .ks-navbar__links {
+    order: 3;
+    width: 100%;
+    justify-content: flex-start;
+    padding-top: 6px;
+    border-top: 1px solid #e2e8f0;
+  }
+}
+
+@media (max-width: 640px) {
+  .ks-navbar__inner {
+    padding: 14px 16px;
+  }
+
+  .ks-navbar__left {
+    width: 100%;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .ks-navbar__location {
+    width: auto;
+    min-width: 132px;
+  }
+
+  .ks-navbar__actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .ks-navbar__btn--login {
+    width: 86px;
+    height: 42px;
+  }
+
+  .ks-navbar__btn--signup {
+    width: 116px;
+    height: 42px;
+  }
+
+  .ks-navbar__links {
+    gap: 20px;
+    overflow-x: auto;
+  }
+}
