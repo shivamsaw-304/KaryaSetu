@@ -16,7 +16,7 @@ const TIME_OPTIONS = [
   'Evening (4:00 PM - 8:00 PM)',
 ]
 
-function BookTaskForm({ onSubmit }) {
+function BookTaskForm({ isLoggedIn = false, onSubmit }) {
   const [formData, setFormData] = useState({
     service: '',
     details: '',
@@ -38,7 +38,11 @@ function BookTaskForm({ onSubmit }) {
       setStatusMessage('Please select a service to continue.')
       return
     }
-    setStatusMessage('Please log in or sign up to choose a helper and confirm.')
+    setStatusMessage(
+      isLoggedIn
+        ? 'Task details ready. Choose an available helper to confirm.'
+        : 'Please log in or sign up to choose a helper and confirm.'
+    )
     onSubmit?.(formData)
   }
 

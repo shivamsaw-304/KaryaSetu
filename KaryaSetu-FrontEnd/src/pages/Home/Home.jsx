@@ -3,7 +3,7 @@ import Navbar from '../../components/Navbar/Navbar'
 import BookTaskForm from '../../components/BookTaskForm/BookTaskForm'
 import BookedTasksSection from '../../components/BookedTasksSection/BookedTasksSection'
 import Footer from '../../components/Footer/Footer'
-import './NonLoginDashboard.css'
+import './Home.css'
 
 const BOOKING_STEPS = [
   { number: '01', text: 'Add your task details' },
@@ -11,12 +11,19 @@ const BOOKING_STEPS = [
   { number: '03', text: 'Review and confirm your booking' },
 ]
 
-function NonLoginDashboard() {
+function NonLoginDashboard({ isLoggedIn = false, onLogin, onLogout }) {
   const [activeNav, setActiveNav] = useState('Home')
 
   return (
     <div className="ks-dashboard">
-      <Navbar activeNav={activeNav} onNavChange={setActiveNav} />
+      <Navbar
+        activeNav={activeNav}
+        isLoggedIn={isLoggedIn}
+        userName="Client"
+        onNavChange={setActiveNav}
+        onLoginClick={onLogin}
+        onLogoutClick={onLogout}
+      />
 
       <main className="ks-dashboard__main">
         <section className="ks-hero" aria-labelledby="ks-hero-heading">
@@ -44,7 +51,7 @@ function NonLoginDashboard() {
             </div>
 
             <div className="ks-hero__form-wrap">
-              <BookTaskForm />
+              <BookTaskForm isLoggedIn={isLoggedIn} />
             </div>
           </div>
         </section>

@@ -62,7 +62,8 @@
   color: var(--ks-orange-brand);
 }
 
-.ks-navbar__location-wrap {
+.ks-navbar__location-wrap,
+.ks-navbar__profile-wrap {
   position: relative;
 }
 
@@ -113,7 +114,7 @@
   flex-shrink: 0;
 }
 
-.ks-navbar__location-menu {
+.ks-navbar__dropdown-menu {
   position: absolute;
   top: calc(100% + 8px);
   left: 0;
@@ -128,7 +129,13 @@
   z-index: 20;
 }
 
-.ks-navbar__location-option {
+.ks-navbar__dropdown-menu--right {
+  left: auto;
+  right: 0;
+  width: 180px;
+}
+
+.ks-navbar__dropdown-option {
   width: 100%;
   padding: 8px 12px;
   border: none;
@@ -141,8 +148,8 @@
   cursor: pointer;
 }
 
-.ks-navbar__location-option:hover,
-.ks-navbar__location-option.is-selected {
+.ks-navbar__dropdown-option:hover,
+.ks-navbar__dropdown-option.is-selected {
   background-color: #edf3fc;
   color: var(--ks-blue-primary);
 }
@@ -166,10 +173,7 @@
   transition: color 0.15s ease;
 }
 
-.ks-navbar__link:hover {
-  color: var(--ks-orange-active);
-}
-
+.ks-navbar__link:hover,
 .ks-navbar__link.is-active {
   color: var(--ks-orange-active);
 }
@@ -179,6 +183,10 @@
   align-items: center;
   gap: 27px;
   flex-shrink: 0;
+}
+
+.ks-navbar__actions--auth {
+  gap: 20px;
 }
 
 .ks-navbar__btn {
@@ -194,11 +202,13 @@
   transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease;
 }
 
-.ks-navbar__btn:hover {
+.ks-navbar__btn:hover,
+.ks-navbar__profile-btn:hover {
   opacity: 0.92;
 }
 
-.ks-navbar__btn:active {
+.ks-navbar__btn:active,
+.ks-navbar__profile-btn:active {
   transform: translateY(1px);
 }
 
@@ -214,6 +224,78 @@
   background-color: var(--ks-orange-brand);
   border: none;
   color: var(--ks-blue-dark);
+}
+
+.ks-navbar__bell-btn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 22px;
+  background-color: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.ks-navbar__bell-btn:hover {
+  background-color: rgba(23, 63, 131, 0.08);
+}
+
+.ks-navbar__bell-icon {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+
+.ks-navbar__profile-btn {
+  width: 180px;
+  height: 48px;
+  padding: 7px 24px 7px 7px;
+  background-color: var(--ks-blue-primary);
+  border: 1px solid #d4e0f0;
+  border-radius: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+
+.ks-navbar__avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 16px;
+  background-color: #ffedd5;
+  color: #99400a;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ks-navbar__profile-label {
+  flex: 1;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 21px;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.ks-navbar__profile-caret {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  color: #ffffff;
+  flex-shrink: 0;
 }
 
 @media (max-width: 1200px) {
@@ -279,6 +361,12 @@
   .ks-navbar__btn--signup {
     width: 116px;
     height: 42px;
+  }
+
+  .ks-navbar__profile-btn {
+    width: 156px;
+    height: 44px;
+    padding: 5px 18px 5px 6px;
   }
 
   .ks-navbar__links {
