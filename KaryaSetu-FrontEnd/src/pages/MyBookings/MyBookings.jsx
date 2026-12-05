@@ -34,6 +34,7 @@ function MyBookings({
   isLoggedIn = false,
   onNavChange,
   onLogin,
+  onSignUp,
   onLogout,
   bookings = DEFAULT_BOOKINGS,
   onCardAction,
@@ -67,6 +68,7 @@ function MyBookings({
         userName="Client"
         onNavChange={onNavChange}
         onLoginClick={onLogin}
+        onSignUpClick={onSignUp}
         onLogoutClick={onLogout}
       />
 

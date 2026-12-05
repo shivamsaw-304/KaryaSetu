@@ -15,6 +15,7 @@ function HomePage({
   isLoggedIn = false,
   onNavChange,
   onLogin,
+  onSignUp,
   onLogout,
 }) {
   return (
@@ -25,6 +26,7 @@ function HomePage({
         userName="Client"
         onNavChange={onNavChange}
         onLoginClick={onLogin}
+        onSignUpClick={onSignUp}
         onLogoutClick={onLogout}
       />
 
