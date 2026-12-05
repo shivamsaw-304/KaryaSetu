@@ -1,11 +1,12 @@
 import BookingCard from '../BookingCard/BookingCard'
 import './BookedTasksSection.css'
 
-const DEFAULT_BOOKINGS = [
+export const DEFAULT_BOOKINGS = [
   {
     id: 'home-cleaning',
     status: 'Confirmed',
     statusVariant: 'confirmed',
+    dateGroup: 'tomorrow',
     title: 'Home cleaning',
     schedule: 'Tomorrow · 10:00 AM',
     helper: 'Anjali S.',
@@ -16,6 +17,7 @@ const DEFAULT_BOOKINGS = [
     id: 'cooking-assistance',
     status: 'In progress',
     statusVariant: 'in-progress',
+    dateGroup: 'today',
     title: 'Cooking assistance',
     schedule: 'Today · 12:00 PM',
     helper: 'Priya M.',
@@ -26,6 +28,7 @@ const DEFAULT_BOOKINGS = [
     id: 'garden-maintenance',
     status: 'Completed',
     statusVariant: 'completed',
+    dateGroup: 'yesterday',
     title: 'Garden maintenance',
     schedule: 'Yesterday · 9:00 AM',
     helper: 'Rahul K.',

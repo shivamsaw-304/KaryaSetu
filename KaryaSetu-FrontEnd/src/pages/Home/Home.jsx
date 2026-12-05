@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import Navbar from '../../components/Navbar/Navbar'
 import BookTaskForm from '../../components/BookTaskForm/BookTaskForm'
 import BookedTasksSection from '../../components/BookedTasksSection/BookedTasksSection'
@@ -11,16 +10,20 @@ const BOOKING_STEPS = [
   { number: '03', text: 'Review and confirm your booking' },
 ]
 
-function NonLoginDashboard({ isLoggedIn = false, onLogin, onLogout }) {
-  const [activeNav, setActiveNav] = useState('Home')
-
+function HomePage({
+  activeNav = 'Home',
+  isLoggedIn = false,
+  onNavChange,
+  onLogin,
+  onLogout,
+}) {
   return (
     <div className="ks-dashboard">
       <Navbar
         activeNav={activeNav}
         isLoggedIn={isLoggedIn}
         userName="Client"
-        onNavChange={setActiveNav}
+        onNavChange={onNavChange}
         onLoginClick={onLogin}
         onLogoutClick={onLogout}
       />
@@ -64,4 +67,4 @@ function NonLoginDashboard({ isLoggedIn = false, onLogin, onLogout }) {
   )
 }
 
-export default NonLoginDashboard
+export default HomePage
