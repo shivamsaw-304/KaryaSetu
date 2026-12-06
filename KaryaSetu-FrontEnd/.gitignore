@@ -25,3 +25,4 @@ dist-ssr
 Agent.md
 .env
 Skill.md
+atlas-credentials.env

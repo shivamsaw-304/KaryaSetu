@@ -5,32 +5,32 @@
   min-height: 100vh;
   padding: 24px;
   overflow-y: auto;
-  background-color: #ffffff;
+  background-color: rgba(0, 0, 0, 0.7);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .ks-login-modal {
-  width: 456px;
+  width: 640px;
   max-width: 100%;
-  padding: 40px 40px 36px;
-  border: 1px solid #e3e7ef;
-  border-radius: 20px;
+  padding: 32px 0 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 24px;
   background-color: #ffffff;
-  box-shadow:
-    0 24px 64px rgba(26, 38, 64, 0.16),
-    0 2px 8px rgba(26, 38, 64, 0.06);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.16);
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 28px;
+  align-items: center;
+  gap: 24px;
 }
 
 .ks-login-modal__brand {
   display: flex;
   align-items: center;
   gap: 10px;
+  justify-content: center;
 }
 
 .ks-login-modal__logo-box {
@@ -69,10 +69,12 @@
 
 .ks-login-modal__welcome {
   width: 100%;
+  padding: 0 32px;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   gap: 8px;
+  text-align: center;
 }
 
 .ks-login-modal__title {
@@ -92,7 +94,7 @@
 }
 
 .ks-login-modal__form {
-  width: 100%;
+  width: min(400px, calc(100% - 48px));
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -252,10 +254,12 @@
 
 .ks-login-modal__footer {
   width: 100%;
+  padding: 16px 48px 20px;
+  background-color: #fafafb;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 24px;
+  gap: 16px;
 }
 
 .ks-login-modal__divider {
@@ -287,8 +291,13 @@
   }
 
   .ks-login-modal {
-    padding: 32px 24px 28px;
-    gap: 24px;
+    padding-top: 28px;
+    gap: 20px;
+  }
+
+  .ks-login-modal__footer {
+    padding-right: 24px;
+    padding-left: 24px;
   }
 }
 
