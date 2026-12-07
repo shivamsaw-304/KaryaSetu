@@ -1,22 +1,18 @@
 from django.shortcuts import render
 from datetime import datetime
-from django.http import HttpResponse
+from rest_framework.response import Response
+
+from rest_framework.decorators import api_view
 
 
-def home(request):
-
-    curr = datetime.now()
-
-
-
-    return render(request,"home.html")
-
-def dashBoard(request):
-
-    return render(request ,"dashBoard.html")
-
-
-
+@api_view(['GET'])
+def healthCheck(request):
+    data = {
+        "project": "KaryaSethu",
+        "status": "Running",
+        "message": "Backend is working successfully"
+    }
+    return Response(data)
 
 
 
