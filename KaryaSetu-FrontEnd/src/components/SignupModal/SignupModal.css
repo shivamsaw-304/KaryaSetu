@@ -1,0 +1,249 @@
+.ks-signup-modal__backdrop {
+  position: fixed;
+  z-index: 110;
+  inset: 0;
+  min-height: 100vh;
+  padding: 24px;
+  overflow-y: auto;
+  background-color: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ks-signup-modal {
+  width: 760px;
+  max-width: 100%;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  padding: 56px;
+  border: 1px solid #e2e8f1;
+  border-radius: 24px;
+  background:
+    linear-gradient(
+      124deg,
+      rgba(255, 245, 236, 0.95) 14%,
+      rgba(255, 255, 255, 0.98) 46%,
+      rgba(238, 244, 255, 0.95) 86%
+    );
+  box-shadow: 0 12px 36px rgba(33, 55, 89, 0.12);
+  color: #192c49;
+}
+
+.ks-signup-modal__header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.ks-signup-modal__header h1 {
+  color: #192c49;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 44px;
+}
+
+.ks-signup-modal__header p {
+  color: #66758b;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.ks-signup-modal__form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.ks-signup-modal__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.ks-signup-modal__field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #192c49;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.ks-signup-modal__field input,
+.ks-signup-modal__field textarea {
+  width: 100%;
+  border: 1px solid #cfd8e5;
+  border-radius: 10px;
+  background-color: #ffffff;
+  color: #192c49;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ks-signup-modal__field input {
+  height: 52px;
+  padding: 0 16px;
+}
+
+.ks-signup-modal__field textarea {
+  height: 76px;
+  resize: vertical;
+  padding: 16px;
+}
+
+.ks-signup-modal__field input::placeholder,
+.ks-signup-modal__field textarea::placeholder {
+  color: #66758b;
+  opacity: 1;
+}
+
+.ks-signup-modal__field input:focus,
+.ks-signup-modal__field textarea:focus {
+  outline: none;
+  border-color: #215bcd;
+  box-shadow: 0 0 0 3px rgba(33, 91, 205, 0.12);
+}
+
+.ks-signup-modal__password-wrap {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.ks-signup-modal__password-wrap input {
+  padding-right: 48px;
+}
+
+.ks-signup-modal__password-toggle {
+  position: absolute;
+  right: 12px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.ks-signup-modal__password-toggle img {
+  display: block;
+}
+
+.ks-signup-modal__user-type {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ks-signup-modal__user-type legend {
+  color: #192c49;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.ks-signup-modal__segmented {
+  height: 68px;
+  padding: 6px;
+  border-radius: 999px;
+  background: #e8f0fc;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.ks-signup-modal__segmented button {
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #66758c;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 24px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.ks-signup-modal__segmented button.is-selected {
+  background: #c45219;
+  color: #ffffff;
+}
+
+.ks-signup-modal__submit {
+  width: 100%;
+  height: 56px;
+  border: 0;
+  border-radius: 12px;
+  background: #215bcd;
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 24px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+
+.ks-signup-modal__submit:hover {
+  background: #1b4db2;
+}
+
+.ks-signup-modal__submit:active {
+  transform: translateY(1px);
+}
+
+.ks-signup-modal__signin {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: #66758b;
+  font-size: 15px;
+  line-height: 22px;
+  white-space: nowrap;
+}
+
+.ks-signup-modal__signin button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #215bcd;
+  font-size: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .ks-signup-modal__backdrop {
+    padding: 16px;
+    align-items: flex-start;
+  }
+
+  .ks-signup-modal {
+    max-height: calc(100vh - 32px);
+    padding: 32px 20px;
+  }
+
+  .ks-signup-modal__header h1 {
+    font-size: 28px;
+    line-height: 36px;
+  }
+
+  .ks-signup-modal__row {
+    grid-template-columns: 1fr;
+  }
+}

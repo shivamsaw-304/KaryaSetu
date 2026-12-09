@@ -4,7 +4,7 @@ import loginArrowIcon from '../../assets/login-arrow.svg'
 import passwordVisibilityIcon from '../../assets/login-eye.svg'
 import './LoginModal.css'
 
-function LoginModal({ onClose, onSubmit }) {
+function LoginModal({ onClose, onSubmit, onSignUp }) {
   const [isPasswordVisible, setIsPasswordVisible] = useState(false)
   const [notice, setNotice] = useState('')
 
@@ -122,7 +122,7 @@ function LoginModal({ onClose, onSubmit }) {
             <button
               type="button"
               className="ks-login-modal__text-action"
-              onClick={() => setNotice('Account creation is not available in this demo.')}
+              onClick={onSignUp}
             >
               Sign up
             </button>
