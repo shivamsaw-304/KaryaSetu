@@ -1,0 +1,62 @@
+.helper-dashboard {
+  min-height: 100vh;
+  background: #fff;
+}
+
+.helper-dashboard__main {
+  min-height: calc(100vh - 96px);
+  background: #fff;
+}
+
+.helper-dashboard__introduction {
+  width: min(100%, 1440px);
+  min-height: 184px;
+  margin: 0 auto;
+  padding: 36px 84px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.helper-dashboard__introduction h1 {
+  color: #172b4d;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 40px;
+}
+
+.helper-dashboard__introduction p {
+  color: #475569;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 28px;
+}
+
+@media (max-width: 960px) {
+  .helper-dashboard__introduction {
+    padding-right: 32px;
+    padding-left: 32px;
+  }
+}
+
+@media (max-width: 640px) {
+  .helper-dashboard__main {
+    min-height: calc(100vh - 140px);
+  }
+
+  .helper-dashboard__introduction {
+    min-height: 160px;
+    padding: 28px 20px 32px;
+    gap: 8px;
+  }
+
+  .helper-dashboard__introduction h1 {
+    font-size: 26px;
+    line-height: 34px;
+  }
+
+  .helper-dashboard__introduction p {
+    font-size: 15px;
+    line-height: 24px;
+  }
+}

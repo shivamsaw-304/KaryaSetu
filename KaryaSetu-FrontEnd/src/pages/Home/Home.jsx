@@ -1,13 +1,13 @@
 import Navbar from '../../components/Navbar/Navbar'
-import BookTaskForm from '../../components/BookTaskForm/BookTaskForm'
 import BookedTasksSection from '../../components/BookedTasksSection/BookedTasksSection'
+import TaskCreation from '../TaskCreation/TaskCreation'
 import Footer from '../../components/Footer/Footer'
 import './Home.css'
 
 const BOOKING_STEPS = [
   { number: '01', text: 'Add your task details' },
-  { number: '02', text: 'Choose an available helper' },
-  { number: '03', text: 'Review and confirm your booking' },
+  { number: '02', text: 'Nearby Helpers get notified' },
+  { number: '03', text: 'Track your task status' },
 ]
 
 function HomePage({
@@ -18,6 +18,11 @@ function HomePage({
   onLogin,
   onSignUp,
   onLogout,
+  unreadCount,
+  onNotificationsClick,
+  locationLabel,
+  onLocationSelected,
+  initialLocation,
 }) {
   return (
     <div className="ks-dashboard">
@@ -29,6 +34,10 @@ function HomePage({
         onLoginClick={onLogin}
         onSignUpClick={onSignUp}
         onLogoutClick={onLogout}
+        unreadCount={unreadCount}
+        onNotificationsClick={onNotificationsClick}
+        locationLabel={locationLabel}
+        onLocationSelected={onLocationSelected}
       />
 
       <main className="ks-dashboard__main">
@@ -56,10 +65,16 @@ function HomePage({
               </ol>
             </div>
 
-            <div className="ks-hero__form-wrap">
-              <BookTaskForm isLoggedIn={isLoggedIn} />
-            </div>
           </div>
+        </section>
+
+        <section className="ks-home-task-section" aria-label="Create a task">
+          <TaskCreation
+            isLoggedIn={isLoggedIn}
+            initialLocation={initialLocation}
+            onLogin={onLogin}
+            onLocationSelected={onLocationSelected}
+          />
         </section>
 
         <BookedTasksSection />

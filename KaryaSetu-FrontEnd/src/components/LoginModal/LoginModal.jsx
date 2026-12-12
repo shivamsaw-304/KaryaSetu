@@ -13,14 +13,15 @@ function LoginModal({
   onClose,
   onSubmit,
   onSignUp,
-  resetToken,
-  onResetTokenClear,
 }) {
-  const [mode, setMode] = useState(resetToken ? 'reset' : 'login')
+  const [mode, setMode] = useState('login')
   const [isPasswordVisible, setIsPasswordVisible] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [resetEmail, setResetEmail] = useState('')
+  const [resendCooldown, setResendCooldown] = useState(0)
+  const [resendCount, setResendCount] = useState(0)
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -30,11 +31,21 @@ function LoginModal({
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [onClose])
 
+  useEffect(() => {
+    if (resendCooldown === 0) return undefined
+
+    const timer = window.setTimeout(
+      () => setResendCooldown((seconds) => Math.max(0, seconds - 1)),
+      1000,
+    )
+    return () => window.clearTimeout(timer)
+  }, [resendCooldown])
+
   const showLogin = () => {
-    if (mode === 'reset') onResetTokenClear()
     setMode('login')
     setError('')
     setNotice('')
+    setResendCooldown(0)
   }
 
   const handleSubmit = async (event) => {
@@ -43,7 +54,10 @@ function LoginModal({
     setNotice('')
 
     const values = new FormData(event.currentTarget)
-    if (mode === 'reset' && values.get('password') !== values.get('confirmPassword')) {
+    if (
+      mode === 'reset'
+      && values.get('password') !== values.get('confirmPassword')
+    ) {
       setError('Passwords do not match.')
       return
     }
@@ -51,18 +65,46 @@ function LoginModal({
     setLoading(true)
     try {
       if (mode === 'forgot') {
-        const result = await requestPasswordReset(String(values.get('email')).trim())
+        const email = String(values.get('email')).trim()
+        const result = await requestPasswordReset(email)
+        setResetEmail(email)
+        setResendCount(0)
+        setResendCooldown(60)
         setNotice(result.message)
-        setMode('forgotSent')
+        setMode('reset')
       } else if (mode === 'reset') {
-        const result = await resetPassword(resetToken, String(values.get('password')))
+        const result = await resetPassword(
+          resetEmail,
+          String(values.get('code')).trim(),
+          String(values.get('password')),
+        )
         setNotice(result.message)
-        onResetTokenClear()
         setMode('login')
+        setResendCooldown(0)
       } else {
-        const profile = await loginProfile(values.get('identifier'), values.get('password'))
-        onSubmit(profile)
+        const result = await loginProfile(values.get('identifier'), values.get('password'))
+        onSubmit(
+          result.user,
+          result.profile_completion_token,
+          result.access_token,
+        )
       }
+    } catch (requestError) {
+      setError(requestError.message)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleResendCode = async () => {
+    setError('')
+    setNotice('')
+    setLoading(true)
+    try {
+      const result = await requestPasswordReset(resetEmail)
+      setNotice(result.message)
+      setResendCount((count) => count + 1)
+      setResendCooldown(60)
     } catch (requestError) {
       setError(requestError.message)
     } finally {
@@ -73,18 +115,16 @@ function LoginModal({
   const titles = {
     login: 'Welcome back',
     forgot: 'Forgot password?',
-    forgotSent: 'Check your email',
-    reset: 'Set a new password',
+    reset: 'Enter code and reset password',
   }
   const descriptions = {
     login: 'Log in with your email or mobile number and password.',
     forgot: 'Enter the email address associated with your account.',
-    forgotSent: 'If an account exists for that email, a reset link will be sent.',
-    reset: 'Choose a new password for your account.',
+    reset: `Enter the 6-digit code sent to ${resetEmail} and choose a new password.`,
   }
   const submitLabels = {
     login: loading ? 'Logging in...' : 'Log in',
-    forgot: loading ? 'Sending link...' : 'Send reset link',
+    forgot: loading ? 'Sending code...' : 'Send reset code',
     reset: loading ? 'Updating password...' : 'Reset password',
   }
 
@@ -155,6 +195,32 @@ function LoginModal({
 
           {mode === 'reset' && (
             <>
+              <label className="ks-login-modal__field">
+                <span>6-digit email code</span>
+                <input
+                  type="text"
+                  name="code"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  pattern="[0-9]{6}"
+                  minLength={6}
+                  maxLength={6}
+                  required
+                  autoFocus
+                />
+              </label>
+              <button
+                type="button"
+                className="ks-login-modal__text-action ks-login-modal__forgot-action"
+                onClick={handleResendCode}
+                disabled={loading || resendCooldown > 0 || resendCount >= 3}
+              >
+                {resendCount >= 3
+                  ? 'Resend limit reached'
+                  : resendCooldown > 0
+                    ? `Resend code in ${resendCooldown}s`
+                    : 'Resend code'}
+              </button>
               <div className="ks-login-modal__field">
                 <label htmlFor="ks-reset-password">New password</label>
                 <input
@@ -182,19 +248,14 @@ function LoginModal({
             </>
           )}
 
-          {mode === 'forgotSent' && (
-            <p className="ks-login-modal__message" role="status">{notice}</p>
-          )}
           {error && <p className="ks-login-modal__message" role="alert">{error}</p>}
-          {notice && mode === 'login' && (
+          {notice && (
             <p className="ks-login-modal__message" role="status">{notice}</p>
           )}
-          {mode !== 'forgotSent' && (
-            <button type="submit" className="ks-login-modal__submit" disabled={loading}>
-              <span>{submitLabels[mode]}</span>
-              {mode === 'login' && <img src={loginArrowIcon} alt="" />}
-            </button>
-          )}
+          <button type="submit" className="ks-login-modal__submit" disabled={loading}>
+            <span>{submitLabels[mode]}</span>
+            {mode === 'login' && <img src={loginArrowIcon} alt="" />}
+          </button>
         </form>
 
         <footer className="ks-login-modal__footer">

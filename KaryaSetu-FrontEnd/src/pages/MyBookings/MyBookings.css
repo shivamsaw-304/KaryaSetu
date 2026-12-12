@@ -35,16 +35,6 @@
   line-height: 24px;
 }
 
-.ks-my-bookings__sample-tag {
-  position: absolute;
-  top: 17px;
-  right: 0;
-  color: var(--ks-text-placeholder);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.4;
-}
-
 .ks-my-bookings__filters {
   display: flex;
   align-items: center;
@@ -194,6 +184,16 @@
   color: #1d4ed8;
 }
 
+.ks-my-bookings__booking-status--open {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.ks-my-bookings__booking-status--assigned {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}
+
 .ks-my-bookings__booking-status--in-progress {
   background-color: #ffedd5;
   color: #9a3412;
@@ -202,6 +202,11 @@
 .ks-my-bookings__booking-status--completed {
   background-color: #dcfce7;
   color: #166534;
+}
+
+.ks-my-bookings__booking-status--cancelled {
+  background-color: #fee2e2;
+  color: #991b1b;
 }
 
 .ks-my-bookings__booking-title {
@@ -272,6 +277,15 @@
   background-color: var(--ks-bg-surface);
   color: var(--ks-text-muted);
   text-align: center;
+}
+
+.ks-my-bookings__error {
+  margin-top: 14px;
+  padding: 18px;
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+  background: #fff1f2;
+  color: #991b1b;
 }
 
 .ks-my-bookings__visually-hidden {
@@ -349,11 +363,6 @@
     font-size: 28px;
   }
 
-  .ks-my-bookings__sample-tag {
-    top: 10px;
-    font-size: 10px;
-  }
-
   .ks-my-bookings__subtitle {
     max-width: 70%;
     font-size: 14px;
@@ -401,12 +410,6 @@
 }
 
 @media (max-width: 420px) {
-  .ks-my-bookings__sample-tag {
-    position: static;
-    display: inline-block;
-    margin-top: 8px;
-  }
-
   .ks-my-bookings__subtitle {
     max-width: none;
     margin-top: 4px;

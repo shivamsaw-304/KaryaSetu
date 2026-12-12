@@ -100,6 +100,22 @@
   white-space: nowrap;
 }
 
+.ks-signup-modal__resend {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #215bcd;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ks-signup-modal__resend:disabled {
+  color: #66758b;
+  cursor: not-allowed;
+}
+
 .ks-signup-modal__verification-actions {
   display: flex;
   align-items: center;

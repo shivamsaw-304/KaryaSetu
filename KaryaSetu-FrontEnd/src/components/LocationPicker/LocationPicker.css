@@ -1,0 +1,125 @@
+.ks-location-picker {
+  display: grid;
+  gap: 12px;
+}
+
+.ks-location-picker__search label {
+  display: block;
+  margin-bottom: 6px;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ks-location-picker__search-row {
+  display: flex;
+  gap: 8px;
+}
+
+.ks-location-picker__search-row input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+}
+
+.ks-location-picker button {
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 14px;
+  background: #173f83;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ks-location-picker button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.ks-location-picker__map-wrap {
+  overflow: hidden;
+  border: 1px solid #dbe3ec;
+  border-radius: 12px;
+}
+
+.ks-location-picker__map {
+  width: 100%;
+  height: 340px;
+  z-index: 0;
+}
+
+.ks-map-marker {
+  background: transparent;
+  border: 0;
+}
+
+.ks-map-marker span {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border: 4px solid white;
+  border-radius: 50% 50% 50% 0;
+  background: #ff782e;
+  box-shadow: 0 1px 5px #475569;
+  transform: rotate(-45deg);
+}
+
+.ks-location-picker__results {
+  max-height: 180px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.ks-location-picker__results button {
+  width: 100%;
+  background: transparent;
+  color: #172b4d;
+  text-align: left;
+  font-weight: 400;
+}
+
+.ks-location-picker__results button:hover {
+  background: #edf3fc;
+}
+
+.ks-location-picker__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ks-location-picker__footer p {
+  min-width: 0;
+  color: #475569;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.ks-location-picker__geolocate {
+  flex-shrink: 0;
+}
+
+.ks-location-picker__message {
+  color: #a23a20;
+  font-size: 14px;
+}
+
+@media (max-width: 640px) {
+  .ks-location-picker__map {
+    height: 280px;
+  }
+
+  .ks-location-picker__footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}

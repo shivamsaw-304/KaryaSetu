@@ -40,8 +40,8 @@ function BookTaskForm({ isLoggedIn = false, onSubmit }) {
     }
     setStatusMessage(
       isLoggedIn
-        ? 'Task details ready. Choose an available helper to confirm.'
-        : 'Please log in or sign up to choose a helper and confirm.'
+        ? 'Continue to choose the task location and post your request.'
+        : 'Please log in or sign up to add a location and post your task.'
     )
     onSubmit?.(formData)
   }
@@ -139,7 +139,7 @@ function BookTaskForm({ isLoggedIn = false, onSubmit }) {
       </button>
 
       <p className="ks-booking-form__reassurance">
-        {statusMessage || 'Choose your helper and review the details before confirming.'}
+        {statusMessage || 'Choose a service, then add a location and budget to post your task.'}
       </p>
     </form>
   )

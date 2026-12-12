@@ -17,18 +17,18 @@
 
 .ks-hero__inner {
   max-width: 1440px;
-  min-height: 686px;
+  min-height: 430px;
   margin: 0 auto;
-  padding: 40px 64px 71px;
+  padding: 40px 64px 56px;
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 48px;
 }
 
 .ks-hero__content {
   max-width: 590px;
-  padding-top: 116px;
+  padding-top: 48px;
 }
 
 .ks-hero__title {
@@ -48,7 +48,7 @@
 }
 
 .ks-hero__steps {
-  margin: 58px 0 0;
+  margin: 32px 0 0;
   padding: 0;
   list-style: none;
   max-width: 560px;
@@ -71,10 +71,9 @@
   min-width: 24px;
 }
 
-.ks-hero__form-wrap {
-  width: 100%;
-  max-width: 604px;
-  flex-shrink: 0;
+.ks-home-task-section {
+  padding: 48px 24px;
+  background-color: var(--ks-bg-canvas);
 }
 
 @media (max-width: 1180px) {
@@ -84,11 +83,7 @@
   }
 
   .ks-hero__content {
-    padding-top: 64px;
-  }
-
-  .ks-hero__form-wrap {
-    max-width: 520px;
+    padding-top: 40px;
   }
 }
 
@@ -110,9 +105,6 @@
     gap: 16px;
   }
 
-  .ks-hero__form-wrap {
-    max-width: 604px;
-  }
 }
 
 @media (max-width: 640px) {
@@ -131,5 +123,9 @@
 
   .ks-hero__step {
     font-size: 15px;
+  }
+
+  .ks-home-task-section {
+    padding: 28px 14px;
   }
 }

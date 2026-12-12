@@ -1,42 +1,6 @@
 import BookingCard from '../BookingCard/BookingCard'
 import './BookedTasksSection.css'
 
-export const DEFAULT_BOOKINGS = [
-  {
-    id: 'home-cleaning',
-    status: 'Confirmed',
-    statusVariant: 'confirmed',
-    dateGroup: 'tomorrow',
-    title: 'Home cleaning',
-    schedule: 'Tomorrow · 10:00 AM',
-    helper: 'Anjali S.',
-    actionLabel: 'View details',
-    actionVariant: 'details',
-  },
-  {
-    id: 'cooking-assistance',
-    status: 'In progress',
-    statusVariant: 'in-progress',
-    dateGroup: 'today',
-    title: 'Cooking assistance',
-    schedule: 'Today · 12:00 PM',
-    helper: 'Priya M.',
-    actionLabel: 'View details',
-    actionVariant: 'details',
-  },
-  {
-    id: 'garden-maintenance',
-    status: 'Completed',
-    statusVariant: 'completed',
-    dateGroup: 'yesterday',
-    title: 'Garden maintenance',
-    schedule: 'Yesterday · 9:00 AM',
-    helper: 'Rahul K.',
-    actionLabel: 'Book again',
-    actionVariant: 'rebook',
-  },
-]
-
 function BookedTasksSection({ bookings = [], onCardAction }) {
   return (
     <section className="ks-booked-tasks" aria-labelledby="ks-booked-tasks-heading">

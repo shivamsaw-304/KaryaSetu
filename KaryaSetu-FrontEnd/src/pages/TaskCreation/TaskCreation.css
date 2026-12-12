@@ -1,0 +1,149 @@
+.ks-task-creation {
+  width: min(100%, 1040px);
+  margin: 0 auto;
+}
+
+.ks-task-creation__header {
+  margin-bottom: 24px;
+}
+
+.ks-task-creation__header h1 {
+  color: #172b4d;
+  font-size: 30px;
+}
+
+.ks-task-creation__header p,
+.ks-task-creation__location > p {
+  margin-top: 8px;
+  color: #52647c;
+  line-height: 1.6;
+}
+
+.ks-task-creation__card {
+  display: grid;
+  gap: 24px;
+  padding: 24px;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 8px 26px rgb(23 43 77 / 6%);
+}
+
+.ks-task-creation__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.ks-task-creation__grid label {
+  display: grid;
+  gap: 8px;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ks-task-creation__grid input,
+.ks-task-creation__grid select,
+.ks-task-creation__grid textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: #172b4d;
+  font-size: 14px;
+}
+
+.ks-task-creation__grid textarea {
+  resize: vertical;
+}
+
+.ks-task-creation__wide {
+  grid-column: 1 / -1;
+}
+
+.ks-task-creation__location {
+  display: grid;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.ks-task-creation__location h2 {
+  color: #172b4d;
+  font-size: 20px;
+}
+
+.ks-task-creation__location > p {
+  margin-top: -6px;
+}
+
+.ks-task-creation__location > .ks-task-creation__location-notice {
+  margin-top: 0;
+  color: #a23a20;
+}
+
+.ks-task-creation__change-location {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ks-task-creation__change-location input {
+  width: 18px;
+  height: 18px;
+  accent-color: #173f83;
+}
+
+.ks-task-creation__error {
+  color: #a23a20;
+}
+
+.ks-task-creation__success {
+  display: grid;
+  gap: 5px;
+  padding: 14px;
+  border-radius: 8px;
+  background: #ecfdf3;
+  color: #237a4b;
+}
+
+.ks-task-creation__submit {
+  justify-self: start;
+  min-height: 46px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 24px;
+  background: #ff782e;
+  color: #172b4d;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ks-task-creation__submit:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+@media (max-width: 640px) {
+  .ks-task-creation__card {
+    padding: 16px;
+  }
+
+  .ks-task-creation__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ks-task-creation__wide {
+    grid-column: auto;
+  }
+
+  .ks-task-creation__header h1 {
+    font-size: 26px;
+  }
+}
