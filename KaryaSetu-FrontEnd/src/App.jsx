@@ -8,9 +8,15 @@ import SignupModal from './components/SignupModal/SignupModal'
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false)
   const [activeNav, setActiveNav] = useState('Home')
-  const [isLoginOpen, setIsLoginOpen] = useState(false)
+  const [passwordResetToken, setPasswordResetToken] = useState(
+    () => new URLSearchParams(window.location.search).get('reset_token'),
+  )
+  const [isLoginOpen, setIsLoginOpen] = useState(() => Boolean(
+    new URLSearchParams(window.location.search).get('reset_token'),
+  ))
   const [pendingNav, setPendingNav] = useState(null)
   const [isSignupOpen, setIsSignupOpen] = useState(false)
+  const [currentUser, setCurrentUser] = useState(null)
   
 
   // this line checks  if user is not login it will redirect to login page
@@ -24,8 +30,9 @@ function App() {
     setActiveNav(destination)
   }
 
-  const handleDemoLogin = () => {
+  const handleLogin = (profile) => {
     setIsLoggedIn(true)
+    setCurrentUser(profile)
     if (pendingNav) setActiveNav(pendingNav)
     setPendingNav(null)
     setIsLoginOpen(false)
@@ -33,6 +40,7 @@ function App() {
 
   const handleLogout = () => {
     setIsLoggedIn(false)
+    setCurrentUser(null)
     setActiveNav('Home')
   }
 
@@ -50,8 +58,16 @@ function App() {
     setIsSignupOpen(false)
   }
 
-  const handleSignup = () => {
+  const clearPasswordResetToken = () => {
+    setPasswordResetToken(null)
+    const url = new URL(window.location.href)
+    url.searchParams.delete('reset_token')
+    window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`)
+  }
+
+  const handleSignup = (profile) => {
     setIsLoggedIn(true)
+    setCurrentUser(profile)
     setIsSignupOpen(false)
   }
 
@@ -61,6 +77,7 @@ function App() {
         <MyBookings
           activeNav={activeNav}
           isLoggedIn={isLoggedIn}
+          userName={currentUser?.name || currentUser?.role || 'Client'}
           onNavChange={handleNavChange}
           onLogin={() => setIsLoginOpen(true)}
           onSignUp={openSignup}
@@ -70,6 +87,7 @@ function App() {
         <HomePage
           activeNav={activeNav}
           isLoggedIn={isLoggedIn}
+          userName={currentUser?.name || currentUser?.role || 'Client'}
           onNavChange={handleNavChange}
           onLogin={() => setIsLoginOpen(true)}
           onSignUp={openSignup}
@@ -79,8 +97,10 @@ function App() {
       {isLoginOpen && (
         <LoginModal
           onClose={closeLogin}
-          onSubmit={handleDemoLogin}
+          onSubmit={handleLogin}
           onSignUp={openSignup}
+          resetToken={passwordResetToken}
+          onResetTokenClear={clearPasswordResetToken}
         />
       )}
       {isSignupOpen && (

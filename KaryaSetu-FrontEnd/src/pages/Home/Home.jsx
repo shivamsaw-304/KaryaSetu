@@ -13,6 +13,7 @@ const BOOKING_STEPS = [
 function HomePage({
   activeNav = 'Home',
   isLoggedIn = false,
+  userName = 'Client',
   onNavChange,
   onLogin,
   onSignUp,
@@ -23,7 +24,7 @@ function HomePage({
       <Navbar
         activeNav={activeNav}
         isLoggedIn={isLoggedIn}
-        userName="Client"
+        userName={userName}
         onNavChange={onNavChange}
         onLoginClick={onLogin}
         onSignUpClick={onSignUp}

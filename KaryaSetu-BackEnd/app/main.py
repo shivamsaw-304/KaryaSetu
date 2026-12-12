@@ -1,9 +1,10 @@
 
 from fastapi import FastAPI
-from app.databse.connection import (
-    database,
-    check_database_connection
-)
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.databse.connection import database
+from app.routers.auth import router as auth_router
+
 
 app = FastAPI(
     title="KaryaSetu API",
@@ -12,25 +13,34 @@ app = FastAPI(
 )
 
 
+# CORS Configuration
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+# Register Authentication Router
+app.include_router(auth_router)
+
+
 @app.get("/")
 def home():
     return {
-        "message": "Welcome to KaryaSetu API"
+        "success": True,
+        "message": "KaryaSetu API is running"
     }
 
 
-@app.get("/health")
-def health():
-    try:
-        database.command("ping")
-
-        return {
-            "status": "success",
-            "database": "MongoDB Atlas Connected"
-        }
-
-    except Exception as error:
-        return {
-            "status": "error",
-            "database": str(error)
-        }
+@app.get("/app/health/")
+def health_check():
+    return {
+        "success": True,
+        "message": "Backend is healthy"
+    }

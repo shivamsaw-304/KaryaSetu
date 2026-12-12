@@ -168,6 +168,21 @@
   gap: 12px;
 }
 
+.ks-login-modal__forgot-action {
+  align-self: flex-end;
+}
+
+.ks-login-modal__message {
+  margin: 0;
+  color: #667085;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.ks-login-modal__message[role="alert"] {
+  color: #b42318;
+}
+
 .ks-login-modal__remember {
   display: inline-flex;
   align-items: center;

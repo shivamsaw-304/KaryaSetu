@@ -32,6 +32,7 @@ function matchesDate(booking, dateFilter) {
 function MyBookings({
   activeNav = 'My Bookings',
   isLoggedIn = false,
+  userName = 'Client',
   onNavChange,
   onLogin,
   onSignUp,
@@ -65,7 +66,7 @@ function MyBookings({
       <Navbar
         activeNav={activeNav}
         isLoggedIn={isLoggedIn}
-        userName="Client"
+        userName={userName}
         onNavChange={onNavChange}
         onLoginClick={onLogin}
         onSignUpClick={onSignUp}

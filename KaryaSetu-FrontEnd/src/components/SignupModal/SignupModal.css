@@ -70,6 +70,45 @@
   gap: 20px;
 }
 
+.ks-signup-modal__name-row {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.ks-signup-modal__name-row {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.ks-signup-modal__verification-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 14px;
+  border: 1px solid #b9cbee;
+  border-radius: 10px;
+  background: #eef4ff;
+  color: #315381;
+  line-height: 20px;
+}
+
+.ks-signup-modal__verification-notice button {
+  border: 0;
+  background: transparent;
+  color: #215bcd;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ks-signup-modal__verification-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #1b7f50;
+  font-weight: 600;
+}
+
 .ks-signup-modal__field {
   min-width: 0;
   display: flex;
