@@ -1,13 +1,15 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Navbar from '../../components/Navbar/Navbar'
-import { DEFAULT_BOOKINGS } from '../../components/BookedTasksSection/BookedTasksSection'
+import { getMyTasks } from '../../services/api'
 import './MyBookings.css'
 
 const STATUS_FILTERS = [
-  { id: 'all', label: 'All bookings' },
-  { id: 'upcoming', label: 'Upcoming' },
-  { id: 'in-progress', label: 'In progress' },
+  { id: 'all', label: 'All tasks' },
+  { id: 'open', label: 'Open' },
+  { id: 'assigned', label: 'Assigned' },
+  { id: 'in_progress', label: 'In progress' },
   { id: 'completed', label: 'Completed' },
+  { id: 'cancelled', label: 'Cancelled' },
 ]
 
 const DATE_FILTERS = [
@@ -17,47 +19,82 @@ const DATE_FILTERS = [
   { id: 'past', label: 'Past bookings' },
 ]
 
-function matchesStatus(booking, statusFilter) {
-  if (statusFilter === 'all') return true
-  if (statusFilter === 'upcoming') return booking.statusVariant === 'confirmed'
-  return booking.statusVariant === statusFilter
+function matchesStatus(task, statusFilter) {
+  return statusFilter === 'all' || task.status === statusFilter
 }
 
-function matchesDate(booking, dateFilter) {
+function localDateKey(date) {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
+function matchesDate(task, dateFilter) {
   if (dateFilter === 'all') return true
-  if (dateFilter === 'past') return booking.dateGroup === 'yesterday'
-  return booking.dateGroup === dateFilter
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  const requiredDate = new Date(`${task.required_date}T00:00:00`)
+  if (Number.isNaN(requiredDate.getTime())) return false
+  if (dateFilter === 'past') return requiredDate < today
+  if (dateFilter === 'today') return localDateKey(requiredDate) === localDateKey(today)
+  const tomorrow = new Date(today)
+  tomorrow.setDate(tomorrow.getDate() + 1)
+  return localDateKey(requiredDate) === localDateKey(tomorrow)
 }
 
 function MyBookings({
   activeNav = 'My Bookings',
   isLoggedIn = false,
+  userName = 'Client',
   onNavChange,
   onLogin,
   onSignUp,
   onLogout,
-  bookings = DEFAULT_BOOKINGS,
   onCardAction,
+  unreadCount,
+  onNotificationsClick,
+  locationLabel,
+  onLocationSelected,
 }) {
+  const [tasks, setTasks] = useState([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
   const [dateFilter, setDateFilter] = useState('all')
-  const visibleBookings = useMemo(
+  useEffect(() => {
+    if (!isLoggedIn) return undefined
+    let active = true
+    getMyTasks()
+      .then((response) => {
+        if (active) setTasks(response.tasks || [])
+      })
+      .catch((requestError) => {
+        if (active) setError(requestError.message)
+      })
+      .finally(() => {
+        if (active) setIsLoading(false)
+      })
+    return () => { active = false }
+  }, [isLoggedIn])
+
+  const visibleTasks = useMemo(
     () =>
-      bookings.filter(
-        (booking) =>
-          matchesStatus(booking, statusFilter) && matchesDate(booking, dateFilter),
+      tasks.filter(
+        (task) =>
+          matchesStatus(task, statusFilter) && matchesDate(task, dateFilter),
       ),
-    [bookings, dateFilter, statusFilter],
+    [dateFilter, statusFilter, tasks],
   )
 
-  const bookingCounts = useMemo(
-    () => ({
-      all: bookings.length,
-      upcoming: bookings.filter((booking) => booking.statusVariant === 'confirmed').length,
-      'in-progress': bookings.filter((booking) => booking.statusVariant === 'in-progress').length,
-      completed: bookings.filter((booking) => booking.statusVariant === 'completed').length,
-    }),
-    [bookings],
+  const taskCounts = useMemo(
+    () => STATUS_FILTERS.reduce((counts, filter) => {
+      counts[filter.id] = filter.id === 'all'
+        ? tasks.length
+        : tasks.filter((task) => task.status === filter.id).length
+      return counts
+    }, {}),
+    [tasks],
   )
 
   return (
@@ -65,24 +102,27 @@ function MyBookings({
       <Navbar
         activeNav={activeNav}
         isLoggedIn={isLoggedIn}
-        userName="Client"
+        userName={userName}
         onNavChange={onNavChange}
         onLoginClick={onLogin}
         onSignUpClick={onSignUp}
         onLogoutClick={onLogout}
+        unreadCount={unreadCount}
+        onNotificationsClick={onNotificationsClick}
+        locationLabel={locationLabel}
+        onLocationSelected={onLocationSelected}
       />
 
       <main className="ks-my-bookings__main">
         <div className="ks-my-bookings__inner">
           <header className="ks-my-bookings__header">
             <h1 className="ks-my-bookings__title">My Bookings</h1>
-            <span className="ks-my-bookings__sample-tag">SAMPLE BOOKINGS</span>
             <p className="ks-my-bookings__subtitle">
-              All your bookings, organized by status.
+              Your tasks and their latest status.
             </p>
           </header>
 
-          <section aria-label="Filter bookings">
+          <section aria-label="Filter tasks">
             <div className="ks-my-bookings__filters">
               <div className="ks-my-bookings__status-filters" role="group" aria-label="Booking status">
                 {STATUS_FILTERS.map((filter) => (
@@ -96,9 +136,7 @@ function MyBookings({
                     onClick={() => setStatusFilter(filter.id)}
                   >
                     <span>{filter.label}</span>
-                    <span className="ks-my-bookings__count">
-                      {bookingCounts[filter.id]}
-                    </span>
+                    <span className="ks-my-bookings__count">{taskCounts[filter.id]}</span>
                   </button>
                 ))}
               </div>
@@ -122,39 +160,53 @@ function MyBookings({
           </section>
 
           <p className="ks-my-bookings__results-count" aria-live="polite">
-            Showing {visibleBookings.length} {visibleBookings.length === 1 ? 'booking' : 'bookings'}
+            Showing {visibleTasks.length} {visibleTasks.length === 1 ? 'task' : 'tasks'}
           </p>
 
-          {visibleBookings.length > 0 ? (
+          {!isLoggedIn ? (
+            <p className="ks-my-bookings__empty">Sign in to see your tasks.</p>
+          ) : error ? (
+            <p className="ks-my-bookings__error" role="alert">{error}</p>
+          ) : isLoading ? (
+            <p className="ks-my-bookings__empty" role="status">Loading your tasks...</p>
+          ) : visibleTasks.length > 0 ? (
             <div className="ks-my-bookings__results">
-              {visibleBookings.map((booking) => (
-                <article className="ks-my-bookings__card" key={booking.id}>
+              {visibleTasks.map((task) => (
+                <article className="ks-my-bookings__card" key={task.task_id}>
                   <div className="ks-my-bookings__summary">
                     <span
-                      className={`ks-my-bookings__booking-status ks-my-bookings__booking-status--${booking.statusVariant}`}
+                      className={`ks-my-bookings__booking-status ks-my-bookings__booking-status--${task.status.replace(/_/g, '-')}`}
                     >
-                      {booking.status}
+                      {task.status.replace(/_/g, ' ')}
                     </span>
-                    <h2 className="ks-my-bookings__booking-title">{booking.title}</h2>
+                    <h2 className="ks-my-bookings__booking-title">{task.title}</h2>
                   </div>
 
                   <div className="ks-my-bookings__details">
-                    <p className="ks-my-bookings__schedule">{booking.schedule}</p>
-                    <p className="ks-my-bookings__helper">Helper: {booking.helper}</p>
+                    <p className="ks-my-bookings__schedule">
+                      {task.required_date} · {task.required_time}
+                    </p>
+                    <p className="ks-my-bookings__helper">
+                      {task.category} · Rs. {Number(task.budget).toLocaleString('en-IN')}
+                    </p>
                   </div>
 
                   <button
                     type="button"
-                    className={`ks-my-bookings__action ks-my-bookings__action--${booking.actionVariant}`}
-                    onClick={() => onCardAction?.(booking)}
+                    className="ks-my-bookings__action ks-my-bookings__action--details"
+                    onClick={() => onCardAction?.(task)}
                   >
-                    {booking.actionLabel}
+                    View details
                   </button>
                 </article>
               ))}
             </div>
           ) : (
-            <p className="ks-my-bookings__empty">No bookings match these filters.</p>
+            <p className="ks-my-bookings__empty">
+              {tasks.length
+                ? 'No tasks match these filters.'
+                : 'No tasks yet. Post a task and it will appear here.'}
+            </p>
           )}
         </div>
       </main>

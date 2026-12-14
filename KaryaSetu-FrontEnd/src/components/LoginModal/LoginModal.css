@@ -168,6 +168,21 @@
   gap: 12px;
 }
 
+.ks-login-modal__forgot-action {
+  align-self: flex-end;
+}
+
+.ks-login-modal__message {
+  margin: 0;
+  color: #667085;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.ks-login-modal__message[role="alert"] {
+  color: #b42318;
+}
+
 .ks-login-modal__remember {
   display: inline-flex;
   align-items: center;
@@ -213,6 +228,13 @@
 .ks-login-modal__text-action:hover {
   color: #2446b4;
   text-decoration: underline;
+}
+
+.ks-login-modal__text-action:disabled,
+.ks-login-modal__text-action:disabled:hover {
+  color: #667085;
+  text-decoration: none;
+  cursor: not-allowed;
 }
 
 .ks-login-modal__submit {

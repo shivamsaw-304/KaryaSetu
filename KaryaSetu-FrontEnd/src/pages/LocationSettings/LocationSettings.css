@@ -1,0 +1,111 @@
+.ks-location-settings {
+  min-height: 100vh;
+  background: #f8fafc;
+}
+
+.ks-location-settings__main {
+  width: min(100% - 40px, 1040px);
+  margin: 0 auto;
+  padding: 38px 0 64px;
+}
+
+.ks-location-settings__header {
+  margin-bottom: 24px;
+}
+
+.ks-location-settings__header h1 {
+  color: #172b4d;
+  font-size: 30px;
+}
+
+.ks-location-settings__header p {
+  margin-top: 8px;
+  color: #52647c;
+  line-height: 1.6;
+}
+
+.ks-location-settings__card {
+  display: grid;
+  gap: 20px;
+  padding: 24px;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 8px 26px rgb(23 43 77 / 6%);
+}
+
+.ks-location-settings__helper-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 22px;
+}
+
+.ks-location-settings__helper-controls label {
+  display: grid;
+  gap: 8px;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ks-location-settings__helper-controls select {
+  min-width: 130px;
+  height: 42px;
+  padding: 0 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.ks-location-settings__helper-controls .ks-location-settings__availability {
+  display: flex;
+  align-items: center;
+  min-height: 42px;
+}
+
+.ks-location-settings__availability input {
+  width: 18px;
+  height: 18px;
+  accent-color: #173f83;
+}
+
+.ks-location-settings__save {
+  justify-self: start;
+  min-height: 46px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 24px;
+  background: #ff782e;
+  color: #172b4d;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ks-location-settings__save:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.ks-location-settings__success {
+  color: #237a4b;
+}
+
+.ks-location-settings__error {
+  color: #a23a20;
+}
+
+@media (max-width: 640px) {
+  .ks-location-settings__main {
+    width: min(100% - 28px, 1040px);
+    padding-top: 28px;
+  }
+
+  .ks-location-settings__card {
+    padding: 16px;
+  }
+
+  .ks-location-settings__header h1 {
+    font-size: 26px;
+  }
+}

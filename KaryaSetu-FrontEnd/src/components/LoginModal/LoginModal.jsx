@@ -2,39 +2,137 @@ import { useEffect, useState } from 'react'
 import karyaSetuLogo from '../../assets/karyasetu-logo.png'
 import loginArrowIcon from '../../assets/login-arrow.svg'
 import passwordVisibilityIcon from '../../assets/login-eye.svg'
+import {
+  loginProfile,
+  requestPasswordReset,
+  resetPassword,
+} from '../../services/api'
 import './LoginModal.css'
 
-function LoginModal({ onClose, onSubmit }) {
+function LoginModal({
+  onClose,
+  onSubmit,
+  onSignUp,
+}) {
+  const [mode, setMode] = useState('login')
   const [isPasswordVisible, setIsPasswordVisible] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [resetEmail, setResetEmail] = useState('')
+  const [resendCooldown, setResendCooldown] = useState(0)
+  const [resendCount, setResendCount] = useState(0)
 
   useEffect(() => {
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') onClose()
     }
-
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [onClose])
 
-  const handleSubmit = (event) => {
+  useEffect(() => {
+    if (resendCooldown === 0) return undefined
+
+    const timer = window.setTimeout(
+      () => setResendCooldown((seconds) => Math.max(0, seconds - 1)),
+      1000,
+    )
+    return () => window.clearTimeout(timer)
+  }, [resendCooldown])
+
+  const showLogin = () => {
+    setMode('login')
+    setError('')
+    setNotice('')
+    setResendCooldown(0)
+  }
+
+  const handleSubmit = async (event) => {
     event.preventDefault()
-    onSubmit()
+    setError('')
+    setNotice('')
+
+    const values = new FormData(event.currentTarget)
+    if (
+      mode === 'reset'
+      && values.get('password') !== values.get('confirmPassword')
+    ) {
+      setError('Passwords do not match.')
+      return
+    }
+
+    setLoading(true)
+    try {
+      if (mode === 'forgot') {
+        const email = String(values.get('email')).trim()
+        const result = await requestPasswordReset(email)
+        setResetEmail(email)
+        setResendCount(0)
+        setResendCooldown(60)
+        setNotice(result.message)
+        setMode('reset')
+      } else if (mode === 'reset') {
+        const result = await resetPassword(
+          resetEmail,
+          String(values.get('code')).trim(),
+          String(values.get('password')),
+        )
+        setNotice(result.message)
+        setMode('login')
+        setResendCooldown(0)
+      } else {
+        const result = await loginProfile(values.get('identifier'), values.get('password'))
+        onSubmit(
+          result.user,
+          result.profile_completion_token,
+          result.access_token,
+        )
+      }
+    } catch (requestError) {
+      setError(requestError.message)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleResendCode = async () => {
+    setError('')
+    setNotice('')
+    setLoading(true)
+    try {
+      const result = await requestPasswordReset(resetEmail)
+      setNotice(result.message)
+      setResendCount((count) => count + 1)
+      setResendCooldown(60)
+    } catch (requestError) {
+      setError(requestError.message)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const titles = {
+    login: 'Welcome back',
+    forgot: 'Forgot password?',
+    reset: 'Enter code and reset password',
+  }
+  const descriptions = {
+    login: 'Log in with your email or mobile number and password.',
+    forgot: 'Enter the email address associated with your account.',
+    reset: `Enter the 6-digit code sent to ${resetEmail} and choose a new password.`,
+  }
+  const submitLabels = {
+    login: loading ? 'Logging in...' : 'Log in',
+    forgot: loading ? 'Sending code...' : 'Send reset code',
+    reset: loading ? 'Updating password...' : 'Reset password',
   }
 
   return (
-    <div
-      className="ks-login-modal__backdrop"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose()
-      }}
-    >
-      <section
-        className="ks-login-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="ks-login-modal-title"
-      >
+    <div className="ks-login-modal__backdrop" onMouseDown={(event) => {
+      if (event.target === event.currentTarget) onClose()
+    }}>
+      <section className="ks-login-modal" role="dialog" aria-modal="true" aria-labelledby="ks-login-modal-title">
         <div className="ks-login-modal__brand">
           <span className="ks-login-modal__logo-box">
             <img src={karyaSetuLogo} alt="" className="ks-login-modal__logo" />
@@ -46,87 +144,133 @@ function LoginModal({ onClose, onSubmit }) {
         </div>
 
         <header className="ks-login-modal__welcome">
-          <h1 className="ks-login-modal__title" id="ks-login-modal-title">
-            Welcome back
-          </h1>
-          <p className="ks-login-modal__description">
-            Log in to continue to your account.
-          </p>
+          <h1 className="ks-login-modal__title" id="ks-login-modal-title">{titles[mode]}</h1>
+          <p className="ks-login-modal__description">{descriptions[mode]}</p>
         </header>
 
         <form className="ks-login-modal__form" onSubmit={handleSubmit}>
-          <label className="ks-login-modal__field">
-            <span>Email / Phone number</span>
-            <input
-              type="text"
-              name="identifier"
-              autoComplete="username"
-              required
-              autoFocus
-            />
-          </label>
+          {mode === 'login' && (
+            <>
+              <label className="ks-login-modal__field">
+                <span>Email or mobile number</span>
+                <input type="text" name="identifier" autoComplete="username" required autoFocus />
+              </label>
 
-          <div className="ks-login-modal__field">
-            <label htmlFor="ks-login-password">Password</label>
-            <span className="ks-login-modal__password-wrap">
-              <input
-                id="ks-login-password"
-                type={isPasswordVisible ? 'text' : 'password'}
-                name="password"
-                autoComplete="current-password"
-                minLength={6}
-                defaultValue=""
-                required
-              />
+              <div className="ks-login-modal__field">
+                <label htmlFor="ks-login-password">Password</label>
+                <span className="ks-login-modal__password-wrap">
+                  <input
+                    id="ks-login-password"
+                    type={isPasswordVisible ? 'text' : 'password'}
+                    name="password"
+                    autoComplete="current-password"
+                    minLength={8}
+                    required
+                  />
+                  <button type="button" className="ks-login-modal__password-toggle" aria-label="Toggle password" onClick={() => setIsPasswordVisible((visible) => !visible)}>
+                    <img src={passwordVisibilityIcon} alt="" />
+                  </button>
+                </span>
+                <button
+                  type="button"
+                  className="ks-login-modal__text-action ks-login-modal__forgot-action"
+                  onClick={() => {
+                    setMode('forgot')
+                    setError('')
+                    setNotice('')
+                  }}
+                >
+                  Forgot password?
+                </button>
+              </div>
+            </>
+          )}
+
+          {mode === 'forgot' && (
+            <label className="ks-login-modal__field">
+              <span>Email address</span>
+              <input type="email" name="email" autoComplete="email" required autoFocus />
+            </label>
+          )}
+
+          {mode === 'reset' && (
+            <>
+              <label className="ks-login-modal__field">
+                <span>6-digit email code</span>
+                <input
+                  type="text"
+                  name="code"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  pattern="[0-9]{6}"
+                  minLength={6}
+                  maxLength={6}
+                  required
+                  autoFocus
+                />
+              </label>
               <button
                 type="button"
-                className="ks-login-modal__password-toggle"
-                aria-label={isPasswordVisible ? 'Hide password' : 'Show password'}
-                aria-pressed={isPasswordVisible}
-                onClick={() => setIsPasswordVisible((visible) => !visible)}
+                className="ks-login-modal__text-action ks-login-modal__forgot-action"
+                onClick={handleResendCode}
+                disabled={loading || resendCooldown > 0 || resendCount >= 3}
               >
-                <img src={passwordVisibilityIcon} alt="" />
+                {resendCount >= 3
+                  ? 'Resend limit reached'
+                  : resendCooldown > 0
+                    ? `Resend code in ${resendCooldown}s`
+                    : 'Resend code'}
               </button>
-            </span>
-          </div>
-
-          <div className="ks-login-modal__preferences">
-            <label className="ks-login-modal__remember">
-              <input type="checkbox" name="remember" />
-              <span>Remember me</span>
-            </label>
-            <button
-              type="button"
-              className="ks-login-modal__text-action"
-              onClick={() => setNotice('Password reset is not available in this demo.')}
-            >
-              Forgot password?
-            </button>
-          </div>
-
-          <button type="submit" className="ks-login-modal__submit">
-            <span>Log in</span>
-            <img src={loginArrowIcon} alt="" />
-          </button>
-          {notice && (
-            <p className="ks-login-modal__notice" role="status">
-              {notice}
-            </p>
+              <div className="ks-login-modal__field">
+                <label htmlFor="ks-reset-password">New password</label>
+                <input
+                  id="ks-reset-password"
+                  type={isPasswordVisible ? 'text' : 'password'}
+                  name="password"
+                  autoComplete="new-password"
+                  minLength={8}
+                  maxLength={128}
+                  required
+                  autoFocus
+                />
+              </div>
+              <label className="ks-login-modal__field">
+                <span>Confirm new password</span>
+                <input
+                  type={isPasswordVisible ? 'text' : 'password'}
+                  name="confirmPassword"
+                  autoComplete="new-password"
+                  minLength={8}
+                  maxLength={128}
+                  required
+                />
+              </label>
+            </>
           )}
+
+          {error && <p className="ks-login-modal__message" role="alert">{error}</p>}
+          {notice && (
+            <p className="ks-login-modal__message" role="status">{notice}</p>
+          )}
+          <button type="submit" className="ks-login-modal__submit" disabled={loading}>
+            <span>{submitLabels[mode]}</span>
+            {mode === 'login' && <img src={loginArrowIcon} alt="" />}
+          </button>
         </form>
 
         <footer className="ks-login-modal__footer">
           <div className="ks-login-modal__divider" />
-          <p>
-            <span>Don’t have an account?</span>
-            <button
-              type="button"
-              className="ks-login-modal__text-action"
-              onClick={() => setNotice('Account creation is not available in this demo.')}
-            >
-              Sign up
-            </button>
-          </p>
+          {mode === 'login' ? (
+            <p>
+              <span>Don’t have an account?</span>
+              <button type="button" className="ks-login-modal__text-action" onClick={onSignUp}>Sign up</button>
+            </p>
+          ) : (
+            <p>
+              <span>Remember your password?</span>
+              <button type="button" className="ks-login-modal__text-action" onClick={showLogin}>Back to log in</button>
+            </p>
+          )}
         </footer>
       </section>
     </div>
