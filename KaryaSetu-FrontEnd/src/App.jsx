@@ -14,6 +14,7 @@ import {
   getCurrentUserSession,
   getNotifications,
   logoutProfile,
+  markNotificationRead,
   setApiAccessToken,
   setUnauthorizedHandler,
 } from './services/api'
@@ -232,6 +233,19 @@ function App() {
     setActiveNav(currentUser?.role === 'helper' ? 'Find Tasks' : 'My Tasks')
   }
 
+  const openHomeNotification = async (notification) => {
+    if (!notification.is_read) {
+      try {
+        await markNotificationRead(notification.notification_id)
+        await refreshNotifications()
+      } catch (error) {
+        setNotificationError(error.message)
+        return
+      }
+    }
+    openNotificationTask(notification.task_id)
+  }
+
   const handleHelperProfileSaved = (profile) => {
     setCurrentUser((current) => ({ ...current, ...profile }))
     setProfileCompletionToken(null)
@@ -287,6 +301,9 @@ leki          userName={helperName}
           onNotificationsClick={pageProps.onNotificationsClick}
           locationLabel={locationLabel}
           onLocationSelected={handleLocationSelected}
+          notifications={notifications}
+          notificationError={notificationError}
+          onNotificationClick={openHomeNotification}
         />
       ) : isLoggedIn && activeNav === 'Location' ? (
         <LocationSettings role="client" {...pageProps} />

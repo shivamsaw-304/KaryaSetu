@@ -10,6 +10,21 @@ class GeoJSONPoint(BaseModel):
     type: Literal["Point"] = "Point"
     coordinates: tuple[FiniteFloat, FiniteFloat]
 
+    @field_validator("coordinates", mode="before")
+    @classmethod
+    def require_numeric_coordinates(cls, coordinates):
+        if (
+            not isinstance(coordinates, (list, tuple))
+            or len(coordinates) != 2
+            or any(
+                isinstance(coordinate, bool)
+                or not isinstance(coordinate, (int, float))
+                for coordinate in coordinates
+            )
+        ):
+            raise ValueError("Coordinates must contain two numeric values.")
+        return coordinates
+
     @field_validator("coordinates")
     @classmethod
     def validate_coordinates(cls, coordinates: tuple[float, float]):
@@ -27,6 +42,13 @@ class ProfileLocationUpdate(BaseModel):
     location: GeoJSONPoint
     address: str = Field(min_length=3, max_length=300)
     service_radius_km: Literal[2, 5, 10, 20] | None = None
+
+    @field_validator("service_radius_km", mode="before")
+    @classmethod
+    def require_numeric_service_radius(cls, radius):
+        if radius is not None and (isinstance(radius, bool) or not isinstance(radius, int)):
+            raise ValueError("Service radius must be a number.")
+        return radius
 
 
 class HelperAvailabilityUpdate(BaseModel):
@@ -58,9 +80,22 @@ class TaskCreate(BaseModel):
     location: GeoJSONPoint
     address: str = Field(min_length=3, max_length=300)
 
+    @field_validator("budget", mode="before")
+    @classmethod
+    def require_numeric_budget(cls, budget):
+        if isinstance(budget, bool) or not isinstance(budget, (int, float)):
+            raise ValueError("Budget must be a number.")
+        return budget
+
     @field_validator("required_date")
     @classmethod
     def validate_required_date(cls, required_date: date):
         if required_date < date.today():
             raise ValueError("Required date cannot be in the past.")
         return required_date
+
+
+class TaskOtpSubmission(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    otp: str = Field(pattern=r"^\d{6}$")

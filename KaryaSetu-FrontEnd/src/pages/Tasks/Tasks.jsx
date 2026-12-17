@@ -2,9 +2,13 @@ import { useCallback, useEffect, useState } from 'react'
 import Navbar from '../../components/Navbar/Navbar'
 import {
   acceptTask,
+  cancelTask,
+  completeTask,
+  generateTaskOtp,
   getMyTasks,
   getNearbyTasks,
   getTaskDetails,
+  startTask,
 } from '../../services/api'
 import './Tasks.css'
 
@@ -28,6 +32,11 @@ function Tasks({
   const [selectedTask, setSelectedTask] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
   const [isAccepting, setIsAccepting] = useState(false)
+  const [isCancelling, setIsCancelling] = useState(false)
+  const [isOtpBusy, setIsOtpBusy] = useState(false)
+  const [clientOtp, setClientOtp] = useState('')
+  const [clientOtpExpiry, setClientOtpExpiry] = useState('')
+  const [helperOtp, setHelperOtp] = useState('')
   const [error, setError] = useState('')
 
   const loadTasks = useCallback(async () => {
@@ -67,16 +76,55 @@ function Tasks({
     if (!selectedTaskId) return () => { active = false }
     getTaskDetails(selectedTaskId)
       .then((response) => {
-        if (active) setSelectedTask(response.task)
+        if (active) {
+          setClientOtp('')
+          setClientOtpExpiry('')
+          setHelperOtp('')
+          setSelectedTask(response.task)
+        }
       })
       .catch((requestError) => {
-        if (active) setError(requestError.message)
+        if (active) {
+          setSelectedTask(null)
+          setError(requestError.message)
+        }
       })
     return () => { active = false }
   }, [selectedTaskId])
 
+  const activeTaskId = selectedTask?.task_id
+  const activeTaskStatus = selectedTask?.status
+  useEffect(() => {
+    if (!activeTaskId) return undefined
+    let active = true
+    const refreshSelectedTask = async () => {
+      try {
+        const response = await getTaskDetails(activeTaskId)
+        if (active) {
+          if (response.task.status !== activeTaskStatus) {
+            setClientOtp('')
+            setClientOtpExpiry('')
+            setHelperOtp('')
+          }
+          setSelectedTask(response.task)
+        }
+      } catch (requestError) {
+        if (active) setError(requestError.message)
+      }
+    }
+
+    const timer = window.setInterval(refreshSelectedTask, 30000)
+    return () => {
+      active = false
+      window.clearInterval(timer)
+    }
+  }, [activeTaskId, activeTaskStatus])
+
   const openTask = async (taskId) => {
     setError('')
+    setClientOtp('')
+    setClientOtpExpiry('')
+    setHelperOtp('')
     try {
       const response = await getTaskDetails(taskId)
       setSelectedTask(response.task)
@@ -99,6 +147,76 @@ function Tasks({
       setIsAccepting(false)
     }
   }
+
+  const handleGenerateOtp = async (phase) => {
+    if (!selectedTask) return
+    setIsOtpBusy(true)
+    setError('')
+    try {
+      const response = await generateTaskOtp(selectedTask.task_id, phase)
+      setClientOtp(response.otp)
+      setClientOtpExpiry(new Date(response.expires_at).toLocaleTimeString())
+    } catch (requestError) {
+      setError(requestError.message)
+    } finally {
+      setIsOtpBusy(false)
+    }
+  }
+
+  const handleVerifyOtp = async (event) => {
+    event.preventDefault()
+    if (!selectedTask || helperOtp.length !== 6) return
+    const phase = selectedTask.status === 'assigned' ? 'start' : 'completion'
+    setIsOtpBusy(true)
+    setError('')
+    try {
+      const response = phase === 'start'
+        ? await startTask(selectedTask.task_id, helperOtp)
+        : await completeTask(selectedTask.task_id, helperOtp)
+      setSelectedTask(response.task)
+      setTasks((currentTasks) => currentTasks.map((task) => (
+        task.task_id === response.task.task_id ? response.task : task
+      )))
+      setHelperOtp('')
+      setClientOtp('')
+      setClientOtpExpiry('')
+      await loadTasks()
+    } catch (requestError) {
+      setError(requestError.message)
+    } finally {
+      setIsOtpBusy(false)
+    }
+  }
+
+  const handleCancel = async (task) => {
+    const helperNotice = task.status === 'assigned'
+      ? ' The assigned Helper will be notified.'
+      : ''
+    if (!window.confirm(`Cancel "${task.title}"? This cannot be undone.${helperNotice}`)) {
+      return
+    }
+
+    setIsCancelling(true)
+    setError('')
+    try {
+      const response = await cancelTask(task.task_id)
+      setTasks((currentTasks) => currentTasks.map((currentTask) => (
+        currentTask.task_id === task.task_id ? response.task : currentTask
+      )))
+      setSelectedTask((currentTask) => (
+        currentTask?.task_id === task.task_id ? response.task : currentTask
+      ))
+      await loadTasks()
+    } catch (requestError) {
+      setError(requestError.message)
+    } finally {
+      setIsCancelling(false)
+    }
+  }
+
+  const canCancel = (task) => (
+    !isHelper && (task.status === 'open' || task.status === 'assigned')
+  )
 
   const handleBackToTasks = () => {
     setSelectedTask(null)
@@ -161,6 +279,69 @@ function Tasks({
                 <div><dt>Address</dt><dd>{selectedTask.address}</dd></div>
               )}
             </dl>
+            {!isHelper && (selectedTask.status === 'assigned' || selectedTask.status === 'in_progress') && (
+              <section className="ks-task-detail__otp" aria-live="polite">
+                <h3>
+                  {selectedTask.status === 'assigned'
+                    ? 'Start verification code'
+                    : 'Completion verification code'}
+                </h3>
+                <p>
+                  Generate this code and share it with your Helper to verify the{' '}
+                  {selectedTask.status === 'assigned' ? 'start' : 'completion'} of the task.
+                </p>
+                <button
+                  type="button"
+                  className="ks-task-detail__otp-button"
+                  disabled={isOtpBusy}
+                  onClick={() => handleGenerateOtp(
+                    selectedTask.status === 'assigned' ? 'start' : 'completion',
+                  )}
+                >
+                  {isOtpBusy
+                    ? 'Generating code...'
+                    : clientOtp
+                      ? 'Generate a new code'
+                      : `Generate ${selectedTask.status === 'assigned' ? 'start' : 'completion'} code`}
+                </button>
+                {clientOtp && (
+                  <div className="ks-task-detail__otp-code">
+                    <strong>{clientOtp}</strong>
+                    <span>Expires at {clientOtpExpiry}. Share it only with your Helper.</span>
+                  </div>
+                )}
+              </section>
+            )}
+            {isHelper && (selectedTask.status === 'assigned' || selectedTask.status === 'in_progress') && (
+              <form className="ks-task-detail__otp" onSubmit={handleVerifyOtp}>
+                <h3>{selectedTask.status === 'assigned' ? 'Start this task' : 'Complete this task'}</h3>
+                <p>Ask the client for the current verification code.</p>
+                <label htmlFor="ks-task-otp">Client verification code</label>
+                <input
+                  id="ks-task-otp"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  pattern="[0-9]{6}"
+                  maxLength="6"
+                  value={helperOtp}
+                  onChange={(event) => setHelperOtp(event.target.value.replace(/\D/g, '').slice(0, 6))}
+                  placeholder="Enter 6-digit code"
+                  required
+                />
+                <button
+                  type="submit"
+                  className="ks-task-detail__otp-button"
+                  disabled={isOtpBusy || helperOtp.length !== 6}
+                >
+                  {isOtpBusy
+                    ? 'Verifying code...'
+                    : selectedTask.status === 'assigned'
+                      ? 'Verify and start task'
+                      : 'Verify and complete task'}
+                </button>
+              </form>
+            )}
             {isHelper && isNearby && selectedTask.status === 'open' && (
               <button
                 type="button"
@@ -169,6 +350,16 @@ function Tasks({
                 onClick={handleAccept}
               >
                 {isAccepting ? 'Accepting...' : 'Accept task'}
+              </button>
+            )}
+            {canCancel(selectedTask) && (
+              <button
+                type="button"
+                className="ks-task-detail__cancel"
+                disabled={isCancelling}
+                onClick={() => handleCancel(selectedTask)}
+              >
+                {isCancelling ? 'Cancelling task...' : 'Cancel task'}
               </button>
             )}
           </article>
@@ -198,6 +389,16 @@ function Tasks({
                 <div className="ks-task-card__action">
                   <strong>Rs. {Number(task.budget).toLocaleString('en-IN')}</strong>
                   <button type="button" onClick={() => openTask(task.task_id)}>View details</button>
+                  {canCancel(task) && (
+                    <button
+                      type="button"
+                      className="ks-task-card__cancel"
+                      disabled={isCancelling}
+                      onClick={() => handleCancel(task)}
+                    >
+                      {isCancelling ? 'Cancelling...' : 'Cancel task'}
+                    </button>
+                  )}
                 </div>
               </article>
             ))}

@@ -235,9 +235,12 @@ function Navbar({
                   <div className="ks-navbar__pincode-row">
                     <input
                       id="ks-navbar-pincode"
+                      type="text"
                       inputMode="numeric"
                       autoComplete="postal-code"
                       maxLength={6}
+                      pattern="[0-9]{6}"
+                      aria-label="6-digit PIN code"
                       placeholder="6-digit PIN code"
                       value={pincode}
                       onChange={handlePincodeChange}

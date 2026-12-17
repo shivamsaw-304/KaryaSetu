@@ -5,7 +5,6 @@
 
 .ks-booked-tasks__inner {
   max-width: 1440px;
-  min-height: 430px;
   margin: 0 auto;
   padding: 38px 64px 40px;
 }
@@ -46,7 +45,7 @@
   margin-top: 28px;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
+  gap: 16px;
 }
 
 @media (max-width: 1024px) {
