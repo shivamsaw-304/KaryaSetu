@@ -170,6 +170,7 @@ function Navbar({
     setIsProfileOpen(false)
     onLogoutClick?.()
   }
+  
 
   return (
     <header className={`ks-navbar${isHelper ? ' ks-navbar--helper' : ''}`}>
@@ -185,7 +186,7 @@ function Navbar({
             </span>
             <span className="ks-navbar__wordmark">
               <span className="ks-navbar__wordmark-primary">Karya</span>
-              <span className="ks-navbar__wordmark-accent">Sethu</span>
+              <span className="ks-navbar__wordmark-accent">Setu</span>
             </span>
           </a>
 
