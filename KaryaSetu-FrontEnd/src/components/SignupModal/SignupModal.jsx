@@ -145,7 +145,18 @@ function SignupModal({ onClose, onSubmit, onSignIn }) {
 
                 <label className="ks-signup-modal__field">
                   <span>Mobile Number *</span>
-                  <input type="tel" name="phone" placeholder="+91XXXXXXXXXX" autoComplete="tel" required />
+                    <input
+                      type="tel"
+                      name="phone"
+                      placeholder="Enter 10-digit mobile number"
+                      autoComplete="tel"
+                      inputMode="numeric"
+                      maxLength={10}
+                      onInput={(e) => {
+                        e.target.value = e.target.value.replace(/\D/g, '');
+                      }}
+                      required
+                    />
                 </label>
               </div>
 
