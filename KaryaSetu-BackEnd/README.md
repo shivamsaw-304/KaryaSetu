@@ -57,6 +57,11 @@ Protected requests send `Authorization: Bearer <access_token>`. The backend reso
 | `GET /api/tasks/mine` | Yes | Yes | Shared endpoint; returns the Client's created tasks or the Helper's assigned tasks based on role |
 | `GET /api/tasks/{task_id}` | Owner only | Matched or assigned Helper | Task access is checked against ownership, match, assignment, and status |
 | `POST /api/tasks/{task_id}/accept` | No | Matching Helper | Helper acceptance changes an open task to assigned; it does not assign tasks during matching |
+| `POST /api/tasks/{task_id}/start-otp` | Task owner | No | Generates a short-lived start OTP for an assigned task |
+| `POST /api/tasks/{task_id}/completion-otp` | Task owner | No | Generates a short-lived completion OTP for an in-progress task |
+| `POST /api/tasks/{task_id}/start` | No | Assigned Helper | Verifies the Client's start OTP and changes the task to in progress |
+| `POST /api/tasks/{task_id}/complete` | No | Assigned Helper | Verifies the Client's completion OTP and completes the task |
+| `POST /api/tasks/{task_id}/cancel` | Task owner | No | Cancels an open or accepted task; cancellation notifies the assigned Helper |
 | `GET /api/notifications` | Yes | Yes | Returns notifications for the authenticated recipient |
 | `PATCH /api/notifications/{notification_id}/read` | Yes | Yes | Marks only the recipient's own notification as read |
 
@@ -69,7 +74,33 @@ The unauthenticated `GET /api/helpers/pincodes/{pincode}` endpoint provides post
 3. Route handlers derive owner/recipient IDs from that authenticated user and validate request bodies with Pydantic schemas.
 4. MongoDB stores users, tasks, and notifications separately. Helper-specific profile/location data is nested under `helper_profile`; task and notification access is scoped to the current user.
 5. Task matching finds eligible Helpers and notifies them, but assignment happens only when an eligible Helper accepts the task.
+6. After acceptance, the Client generates separate start and completion OTPs. The assigned Helper must submit each code to transition the task from assigned to in progress and then completed. OTPs expire after 10 minutes and allow five attempts before regeneration.
 
 ## Environment variables
 
 Configure required values in the backend `.env` file. The application requires `MONGODB_URI`, `MONGODB_DATABASE`, and `JWT_SECRET`. Email delivery also requires the SMTP settings used by the project. Keep secret values out of source control and logs.
+
+### I used OpenStreetMap for maps:
+
+Leaflet + React Leaflet for displaying and interacting with the map
+OpenStreetMap tiles for map rendering
+Nominatim for address search and reverse geocoding
+Browser Geolocation API for “Use my current location”
+GeoJSON Points for storing longitude and latitude
+MongoDB geospatial indexes for location-based matching
+
+### The matchmaking algorithm uses MongoDB geospatial matching.
+
+Task location is stored as a GeoJSON Point: [longitude, latitude]
+
+MongoDB $geoNear searches for helpers nearest to the task
+Only helpers who are:
+Assigned the helper role
+Currently available
+Containing a valid GeoJSON helper location
+Search is limited to a maximum of 20 km
+The helper’s selected service radius—2, 5, 10, or 20 km—is checked against the actual distance
+MongoDB returns helpers sorted by nearest distance
+The task stores matched helper IDs and rounded distances
+Matching does not assign the task; a helper must accept it later
+Implementation: task_matching.p

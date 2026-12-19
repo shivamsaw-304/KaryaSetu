@@ -32,6 +32,93 @@
   line-height: 28px;
 }
 
+.helper-dashboard__notifications {
+  width: min(100% - 48px, 1272px);
+  margin: 0 auto;
+  padding: 24px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #f8fafc;
+}
+
+.helper-dashboard__notifications-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.helper-dashboard__notifications-header h2 {
+  color: #172b4d;
+  font-size: 21px;
+}
+
+.helper-dashboard__notifications-header p {
+  margin-top: 5px;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.helper-dashboard__notifications-header button {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 20px;
+  background: #173f83;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.helper-dashboard__notification-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.helper-dashboard__notification {
+  display: grid;
+  width: 100%;
+  min-height: 118px;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fff;
+  color: #475569;
+  text-align: left;
+  cursor: pointer;
+}
+
+.helper-dashboard__notification.is-unread {
+  border-color: #b8cae3;
+  background: #f3f7fd;
+}
+
+.helper-dashboard__notification strong {
+  color: #172b4d;
+}
+
+.helper-dashboard__notification time {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.helper-dashboard__notifications-empty,
+.helper-dashboard__notification-error {
+  margin-top: 18px;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.helper-dashboard__notification-error {
+  color: #a23a20;
+}
+
 @media (max-width: 960px) {
   .helper-dashboard__introduction {
     padding-right: 32px;
@@ -48,6 +135,16 @@
     min-height: 160px;
     padding: 28px 20px 32px;
     gap: 8px;
+  }
+
+  .helper-dashboard__notifications {
+    width: calc(100% - 32px);
+    padding: 18px;
+  }
+
+  .helper-dashboard__notifications-header {
+    align-items: flex-start;
+    flex-direction: column;
   }
 
   .helper-dashboard__introduction h1 {

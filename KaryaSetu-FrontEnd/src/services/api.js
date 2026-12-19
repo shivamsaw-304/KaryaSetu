@@ -185,6 +185,33 @@ export function acceptTask(taskId) {
   })
 }
 
+export function cancelTask(taskId) {
+  return apiRequest(`/api/tasks/${encodeURIComponent(taskId)}/cancel`, {
+    method: 'POST',
+  })
+}
+
+export function generateTaskOtp(taskId, phase) {
+  const endpoint = phase === 'start' ? 'start-otp' : 'completion-otp'
+  return apiRequest(`/api/tasks/${encodeURIComponent(taskId)}/${endpoint}`, {
+    method: 'POST',
+  })
+}
+
+export function startTask(taskId, otp) {
+  return apiRequest(`/api/tasks/${encodeURIComponent(taskId)}/start`, {
+    method: 'POST',
+    body: JSON.stringify({ otp }),
+  })
+}
+
+export function completeTask(taskId, otp) {
+  return apiRequest(`/api/tasks/${encodeURIComponent(taskId)}/complete`, {
+    method: 'POST',
+    body: JSON.stringify({ otp }),
+  })
+}
+
 export function getNotifications() {
   return apiRequest('/api/notifications')
 }

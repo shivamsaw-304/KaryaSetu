@@ -33,3 +33,18 @@ def task_accepted_notification(task: dict):
         "is_read": False,
         "created_at": task["assigned_at"],
     }
+
+
+def task_cancelled_notification(task: dict):
+    return {
+        "notification_id": f"NTF-{uuid4().hex.upper()}",
+        "recipient_id": task["assigned_helper_id"],
+        "task_id": task["task_id"],
+        "title": "An accepted task was cancelled",
+        "message": (
+            f"The client cancelled the {task['category']} task "
+            f"for {task['required_date']}."
+        ),
+        "is_read": False,
+        "created_at": task["cancelled_at"],
+    }

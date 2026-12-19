@@ -40,13 +40,17 @@ function TaskCreation({
   const [savedLocation, setSavedLocation] = useState(null)
   const [mapLocation, setMapLocation] = useState(null)
   const [isSelectingDifferentLocation, setIsSelectingDifferentLocation] = useState(false)
+  const [isLocationPickerClosed, setIsLocationPickerClosed] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState('')
   const [createdTask, setCreatedTask] = useState(null)
   const [locationNotice, setLocationNotice] = useState('')
   const mapChoiceTouched = useRef(false)
   const defaultLocation = initialLocation || savedLocation
-  const useMapLocation = isSelectingDifferentLocation || !defaultLocation
+  const useMapLocation = (
+    isSelectingDifferentLocation
+    || (!defaultLocation && !isLocationPickerClosed)
+  )
 
   useEffect(() => {
     if (!isLoggedIn) return undefined
@@ -87,6 +91,13 @@ function TaskCreation({
   const handleDifferentLocationChange = (event) => {
     mapChoiceTouched.current = true
     setIsSelectingDifferentLocation(event.target.checked)
+    if (event.target.checked) setIsLocationPickerClosed(false)
+  }
+
+  const handleCloseLocationPicker = () => {
+    mapChoiceTouched.current = true
+    setIsSelectingDifferentLocation(false)
+    setIsLocationPickerClosed(true)
   }
 
   const handleSubmit = async (event) => {
@@ -183,6 +194,7 @@ function TaskCreation({
               Budget (Rs.)
               <input
                 type="number"
+                inputMode="decimal"
                 value={form.budget}
                 onChange={updateForm('budget')}
                 required
@@ -217,7 +229,24 @@ function TaskCreation({
               <p className="ks-task-creation__location-notice" role="status">{locationNotice}</p>
             )}
             {useMapLocation && (
-              <LocationPicker value={mapLocation} onChange={handleMapLocationChange} />
+              <LocationPicker
+                value={mapLocation}
+                onChange={handleMapLocationChange}
+                onClose={handleCloseLocationPicker}
+              />
+            )}
+            {!useMapLocation && !defaultLocation && isLocationPickerClosed && (
+              <button
+                type="button"
+                className="ks-task-creation__open-location"
+                onClick={() => {
+                  mapChoiceTouched.current = true
+                  setIsLocationPickerClosed(false)
+                  setIsSelectingDifferentLocation(true)
+                }}
+              >
+                Choose location on the map
+              </button>
             )}
           </section>
 

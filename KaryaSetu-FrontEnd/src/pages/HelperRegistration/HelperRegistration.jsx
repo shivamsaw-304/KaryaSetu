@@ -48,6 +48,9 @@ function HelperRegistrationPage({ user, token, onSaved }) {
   const existingProfile = user?.helper_profile || {}
   const lookupVersion = useRef(0)
   const [pincode, setPincode] = useState(existingProfile.pincode || '')
+  const [mobile, setMobile] = useState(
+    (existingProfile.mobile || user?.mobile || '').replace(/\D/g, '').slice(-10),
+  )
   const [offices, setOffices] = useState([])
   const [city, setCity] = useState(existingProfile.city || '')
   const [state, setState] = useState(existingProfile.state || '')
@@ -249,10 +252,15 @@ function HelperRegistrationPage({ user, token, onSaved }) {
                 <input
                   type="tel"
                   name="mobile"
+                  inputMode="numeric"
                   autoComplete="tel"
-                  defaultValue={existingProfile.mobile || user?.mobile || ''}
-                  placeholder="+91 98765 43210"
-                  maxLength="20"
+                  value={mobile}
+                  onChange={(event) => setMobile(event.target.value.replace(/\D/g, '').slice(0, 10))}
+                  placeholder="10-digit mobile number"
+                  minLength="10"
+                  pattern="[0-9]{10}"
+                  maxLength="10"
+                  title="Enter exactly 10 digits with no spaces or symbols."
                   required
                 />
               </label>

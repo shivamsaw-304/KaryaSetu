@@ -9,8 +9,9 @@ import './SignupModal.css'
 
 function SignupModal({ onClose, onSubmit, onSignIn }) {
   const [userType, setUserType] = useState('Client')
-  const [isPasswordVisible, setIsPasswordVisible] = useState(false)
-  const [isConfirmPasswordVisible, setIsConfirmPasswordVisible] = useState(false)
+  const [phone, setPhone] = useState('')
+  const [isPasswordVisible, setIsPasswordVisible] = useState(true)
+  const [isConfirmPasswordVisible, setIsConfirmPasswordVisible] = useState(true)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -42,6 +43,45 @@ function SignupModal({ onClose, onSubmit, onSignIn }) {
     setNotice('')
 
     const values = Object.fromEntries(new FormData(event.currentTarget).entries())
+    const form = event.currentTarget
+
+    if (registrationSessionId && !/^\d{6}$/.test(String(values.code || '').trim())) {
+      setError('Enter the 6-digit verification code.')
+      return
+    }
+
+    if (!registrationSessionId) {
+      const firstName = String(values.firstName || '').trim()
+      const middleName = String(values.middleName || '').trim()
+      const lastName = String(values.lastName || '').trim()
+      const mobile = String(values.phone || '').trim()
+      const password = String(values.password || '')
+
+      if (firstName.length < 2 || lastName.length < 2) {
+        setError('First and last names must each contain at least 2 characters.')
+        return
+      }
+      if (middleName.length > 50) {
+        setError('Middle name must be 50 characters or fewer.')
+        return
+      }
+      if (!form.elements.email.validity.valid) {
+        setError('Enter a valid email address.')
+        return
+      }
+      if (!/^\d{10}$/.test(mobile)) {
+        setError('Enter a phone number containing exactly 10 digits.')
+        return
+      }
+      if (password.length < 8 || password.length > 128) {
+        setError('Password must be between 8 and 128 characters.')
+        return
+      }
+      if (password !== values.confirmPassword) {
+        setError('Passwords do not match.')
+        return
+      }
+    }
 
     setLoading(true)
     try {
@@ -56,18 +96,16 @@ function SignupModal({ onClose, onSubmit, onSignIn }) {
           result.access_token,
         )
       } else {
-        if (values.password !== values.confirmPassword) {
-          setError('Passwords do not match.')
-          return
-        }
-
-        const email = values.email.trim()
+        const firstName = String(values.firstName).trim()
+        const middleName = String(values.middleName || '').trim()
+        const lastName = String(values.lastName).trim()
+        const email = String(values.email).trim()
         const result = await registerProfile(userType.toLowerCase(), {
-          first_name: values.firstName.trim(),
-          middle_name: values.middleName.trim() || null,
-          last_name: values.lastName.trim(),
+          first_name: firstName,
+          middle_name: middleName || null,
+          last_name: lastName,
           email,
-          mobile: values.phone.trim(),
+          mobile: String(values.phone).trim(),
           password: values.password,
         })
         setPendingEmail(email)
@@ -124,28 +162,72 @@ function SignupModal({ onClose, onSubmit, onSignIn }) {
               <div className="ks-signup-modal__row ks-signup-modal__name-row">
                 <label className="ks-signup-modal__field">
                   <span>First Name *</span>
-                  <input name="firstName" placeholder="First name" minLength={2} maxLength={50} required autoFocus />
+                  <input
+                    type="text"
+                    name="firstName"
+                    autoComplete="given-name"
+                    placeholder="First name"
+                    minLength={2}
+                    maxLength={50}
+                    required
+                    autoFocus
+                  />
                 </label>
                 <label className="ks-signup-modal__field">
                   <span>Middle Name</span>
-                  <input name="middleName" placeholder="Middle name (optional)" maxLength={50} />
+                  <input
+                    type="text"
+                    name="middleName"
+                    autoComplete="additional-name"
+                    placeholder="Middle name (optional)"
+                    maxLength={50}
+                  />
                 </label>
                 <label className="ks-signup-modal__field">
                   <span>Last Name *</span>
-                  <input name="lastName" placeholder="Last name" minLength={2} maxLength={50} required />
+                  <input
+                    type="text"
+                    name="lastName"
+                    autoComplete="family-name"
+                    placeholder="Last name"
+                    minLength={2}
+                    maxLength={50}
+                    required
+                  />
                 </label>
               </div>
-              
 
               <div className="ks-signup-modal__row">
                 <label className="ks-signup-modal__field">
                   <span>Email Address *</span>
-                  <input type="email" name="email" placeholder="you@example.com" autoComplete="email" required />
+                  <input
+                    type="email"
+                    name="email"
+                    placeholder="you@example.com"
+                    autoComplete="email"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    maxLength={254}
+                    required
+                  />
                 </label>
 
                 <label className="ks-signup-modal__field">
                   <span>Mobile Number *</span>
-                  <input type="tel" name="phone" placeholder="+91XXXXXXXXXX" autoComplete="tel" required />
+                  <input
+                    type="tel"
+                    name="phone"
+                    placeholder="10-digit mobile number"
+                    autoComplete="tel"
+                    inputMode="numeric"
+                    minLength={10}
+                    maxLength={10}
+                    pattern="[0-9]{10}"
+                    value={phone}
+                    onChange={(event) => setPhone(event.target.value.replace(/\D/g, '').slice(0, 10))}
+                    title="Enter exactly 10 digits with no spaces or symbols."
+                    required
+                  />
                 </label>
               </div>
 
@@ -156,9 +238,9 @@ function SignupModal({ onClose, onSubmit, onSignIn }) {
                     id="ks-signup-password"
                     type={isPasswordVisible ? 'text' : 'password'}
                     name="password"
+                    autoComplete="new-password"
                     minLength={8}
                     maxLength={128}
-                    autoComplete="new-password"
                     required
                   />
                   <button type="button" className="ks-signup-modal__password-toggle" aria-label="Toggle password" onClick={() => setIsPasswordVisible((visible) => !visible)}>
@@ -211,9 +293,10 @@ function SignupModal({ onClose, onSubmit, onSignIn }) {
                   name="code"
                   inputMode="numeric"
                   autoComplete="one-time-code"
-                  pattern="[0-9]{6}"
                   minLength={6}
                   maxLength={6}
+                  pattern="[0-9]{6}"
+                  title="Enter the 6-digit code sent to your email."
                   required
                   autoFocus
                 />

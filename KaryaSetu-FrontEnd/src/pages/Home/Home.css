@@ -22,13 +22,18 @@
   padding: 40px 64px 56px;
   display: flex;
   align-items: flex-start;
-  justify-content: flex-start;
+  justify-content: space-between;
   gap: 48px;
 }
 
 .ks-hero__content {
   max-width: 590px;
   padding-top: 48px;
+}
+
+.ks-hero__task {
+  width: min(604px, 48%);
+  flex: 0 0 min(604px, 48%);
 }
 
 .ks-hero__title {
@@ -98,6 +103,11 @@
   .ks-hero__content {
     max-width: 100%;
     padding-top: 0;
+  }
+
+  .ks-hero__task {
+    width: 100%;
+    flex-basis: auto;
   }
 
   .ks-hero__steps {
