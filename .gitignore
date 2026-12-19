@@ -1,2 +1,4 @@
 atlas-credentials.env
 **/.env
+.vite
+.vite/
