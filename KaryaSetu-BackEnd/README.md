@@ -79,3 +79,28 @@ The unauthenticated `GET /api/helpers/pincodes/{pincode}` endpoint provides post
 ## Environment variables
 
 Configure required values in the backend `.env` file. The application requires `MONGODB_URI`, `MONGODB_DATABASE`, and `JWT_SECRET`. Email delivery also requires the SMTP settings used by the project. Keep secret values out of source control and logs.
+
+### I used OpenStreetMap for maps:
+
+Leaflet + React Leaflet for displaying and interacting with the map
+OpenStreetMap tiles for map rendering
+Nominatim for address search and reverse geocoding
+Browser Geolocation API for “Use my current location”
+GeoJSON Points for storing longitude and latitude
+MongoDB geospatial indexes for location-based matching
+
+### The matchmaking algorithm uses MongoDB geospatial matching.
+
+Task location is stored as a GeoJSON Point: [longitude, latitude]
+
+MongoDB $geoNear searches for helpers nearest to the task
+Only helpers who are:
+Assigned the helper role
+Currently available
+Containing a valid GeoJSON helper location
+Search is limited to a maximum of 20 km
+The helper’s selected service radius—2, 5, 10, or 20 km—is checked against the actual distance
+MongoDB returns helpers sorted by nearest distance
+The task stores matched helper IDs and rounded distances
+Matching does not assign the task; a helper must accept it later
+Implementation: task_matching.p
