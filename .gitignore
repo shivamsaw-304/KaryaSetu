@@ -1,6 +1,10 @@
 
 atlas-credentials.env
 **/.env
-PostMan/
-.PostMan/
+PostMan
+.PostMan
+
+
+
 .vite/
+**/.vite/

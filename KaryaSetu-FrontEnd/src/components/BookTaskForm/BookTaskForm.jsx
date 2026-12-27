@@ -114,7 +114,9 @@ function BookTaskForm({ isLoggedIn = false, onSubmit }) {
           <div className="ks-booking-form__select-wrap">
             <select
               id="ks-time"
-              className={`ks-booking-form__control ks-booking-form__select${
+              classNagit add .
+git rebase --continue              id="ks-time"me={`ks-booking-form__control ks-booking-form__select${
+  
                 formData.preferredTime ? ' has-value' : ''
               }`}
               value={formData.preferredTime}
