@@ -1,9 +1,6 @@
+
 atlas-credentials.env
 **/.env
-.vite
-
-# Existing project-specific rule
-. by shivams saww at 12.44
-
-# Postman local workspace
-postman
+PostMan/
+.PostMan/
+.vite/

@@ -1,6 +1,6 @@
 .ks-task-creation {
-  width: min(100%, 1040px);
-  margin: 0 auto;
+  width: 100%;
+  margin: 0;
 }
 
 .ks-task-creation__header {
@@ -128,6 +128,18 @@
 .ks-task-creation__submit:disabled {
   cursor: wait;
   opacity: 0.65;
+}
+
+.ks-task-creation__open-location {
+  justify-self: start;
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: #173f83;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 @media (max-width: 640px) {

@@ -258,7 +258,13 @@ verification code is stored in MongoDB.
    `status: "open"` update inside a MongoDB transaction; a competing acceptance
    cannot claim the task. The transaction also adds a notification for the
    Client.
-7. React polls the notification API every 30 seconds, displays the unread
+7. After acceptance, the Client generates a start OTP from their task page.
+   The Helper enters it to move the task from `assigned` to `in_progress`.
+   Once work is in progress, the Client generates a separate completion OTP;
+   the Helper enters it to move the task to `completed`. Codes expire after
+   10 minutes, are stored as keyed hashes, and allow at most five attempts
+   before the Client must generate a new code.
+8. React polls the notification API every 30 seconds, displays the unread
    count, and lets the recipient mark a notification as read. This is
    database-backed polling, **not WebSocket or real-time delivery**.
 
@@ -279,6 +285,14 @@ verification code is stored in MongoDB.
   open task, or its assigned Helper can view details.
 - `POST /api/tasks/{task_id}/accept`: matched Helper acceptance; a task can
   only be accepted once.
+- `POST /api/tasks/{task_id}/start-otp` and
+  `POST /api/tasks/{task_id}/completion-otp`: Client-only; generate the current
+  phase's verification code for an owned task.
+- `POST /api/tasks/{task_id}/start` and `POST /api/tasks/{task_id}/complete`:
+  assigned Helper-only; verify the Client-generated OTP and transition the
+  task to `in_progress` or `completed`.
+- `POST /api/tasks/{task_id}/cancel`: Client-only; cancel an open or accepted
+  task. Cancelling an accepted task notifies its assigned Helper.
 - `GET /api/notifications`: return the signed-in recipient's notifications
   and unread count.
 - `PATCH /api/notifications/{notification_id}/read`: mark only the signed-in
@@ -292,7 +306,7 @@ approximate distance and not the task's exact address or coordinates.
 MongoDB startup adds 2dsphere indexes for Client, Helper, and task locations,
 plus task matching and notification lookup indexes. Existing user profile
 fields are preserved; location fields are additive. Task creation and
-acceptance use transactions, so verify that the configured MongoDB deployment
+acceptance and cancellation use transactions, so verify that the configured MongoDB deployment
 supports transactions (MongoDB Atlas replica sets do).
 
 The Helper geo index is partial and covers documents whose
@@ -308,8 +322,8 @@ same predicate so MongoDB can use that index.
   location settings, Helper radius, and availability controls.
 - `src/pages/TaskCreation/TaskCreation.jsx`: task form with a per-task
   LocationPicker; reuses a saved Client location when one is available.
-- `src/pages/Tasks/Tasks.jsx`: Helper nearby tasks, task details and accept
-  action; also shows a user's own task list.
+- `src/pages/Tasks/Tasks.jsx`: Helper nearby tasks, acceptance, OTP start and
+  completion actions; Client task list, cancellation, and OTP generation.
 - `src/components/NotificationsPanel/NotificationsPanel.jsx`: notification
   panel and mark-read action; `App.jsx` refreshes its count every 30 seconds.
 - `src/services/api.js`: carries the existing access token and exposes the

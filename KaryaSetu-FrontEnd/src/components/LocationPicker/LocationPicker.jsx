@@ -38,7 +38,7 @@ function MapInteraction({ longitude, latitude, onSelect }) {
   return null
 }
 
-function LocationPicker({ value, onChange }) {
+function LocationPicker({ value, onChange, onClose }) {
   const coordinates = value?.location?.coordinates
   const hasCoordinates = Array.isArray(coordinates) && coordinates.length === 2
   const position = hasCoordinates ? [coordinates[1], coordinates[0]] : DEFAULT_POSITION
@@ -116,6 +116,20 @@ function LocationPicker({ value, onChange }) {
 
   return (
     <section className="ks-location-picker" aria-label="Choose a location">
+      <div className="ks-location-picker__header">
+        <h3>Select task location</h3>
+        {onClose && (
+          <button
+            type="button"
+            className="ks-location-picker__close"
+            onClick={onClose}
+            aria-label="Close location picker"
+            title="Close location picker"
+          >
+            ×
+          </button>
+        )}
+      </div>
       <div className="ks-location-picker__search">
         <label htmlFor="ks-location-search">Search address</label>
         <div className="ks-location-picker__search-row">

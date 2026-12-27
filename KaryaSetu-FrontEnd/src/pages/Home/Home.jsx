@@ -64,17 +64,15 @@ function HomePage({
                 ))}
               </ol>
             </div>
-
+            <div className="ks-hero__task">
+              <TaskCreation
+                isLoggedIn={isLoggedIn}
+                initialLocation={initialLocation}
+                onLogin={onLogin}
+                onLocationSelected={onLocationSelected}
+              />
+            </div>
           </div>
-        </section>
-
-        <section className="ks-home-task-section" aria-label="Create a task">
-          <TaskCreation
-            isLoggedIn={isLoggedIn}
-            initialLocation={initialLocation}
-            onLogin={onLogin}
-            onLocationSelected={onLocationSelected}
-          />
         </section>
 
         <BookedTasksSection />
