@@ -5,6 +5,14 @@ def task_created_notifications(task: dict):
     notifications = []
     for match in task.get("matching_helpers", []):
         distance = match["distance_km"]
+        payout_unit = {
+            "hourly": "hour",
+            "daily": "day",
+            "per_task": "task",
+        }.get(task.get("payout_basis"))
+        payout_rate = f"Rs. {task['payout_rate']:,.0f}"
+        if payout_unit:
+            payout_rate += f"/{payout_unit}"
         notifications.append({
             "notification_id": f"NTF-{uuid4().hex.upper()}",
             "recipient_id": match["helper_id"],
@@ -12,7 +20,7 @@ def task_created_notifications(task: dict):
             "title": f"New {task['category']} task nearby",
             "message": (
                 f"{task['category']} · about {distance:.1f} km away · "
-                f"{task['required_date']} · budget Rs. {task['budget']:,.0f}"
+                f"{task['required_date']} · payout {payout_rate}"
             ),
             "is_read": False,
             "created_at": task["created_at"],

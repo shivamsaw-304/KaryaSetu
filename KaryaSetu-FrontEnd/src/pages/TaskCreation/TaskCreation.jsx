@@ -4,18 +4,31 @@ import { createTask, getProfileLocation } from '../../services/api'
 import './TaskCreation.css'
 
 const CATEGORIES = [
-  'Home cleaning',
-  'Cooking assistance',
-  'Garden maintenance',
-  'Plumbing',
-  'Electrical',
-  'Carpentry',
+  'House cleaning',
+  'Cooking',
+  'Gardening',
+  'Loading/unloading',
+  'General helper',
+  'Skilled maintenance',
+  'Deep cleaning',
+  'Other',
 ]
-const TIME_SLOTS = [
-  'Morning (8:00 AM - 12:00 PM)',
-  'Afternoon (12:00 PM - 4:00 PM)',
-  'Evening (4:00 PM - 8:00 PM)',
-]
+const PAYOUT_POLICIES = {
+  'House cleaning': { basis: 'hourly', minimum: 100, maximum: 150 },
+  Cooking: { basis: 'hourly', minimum: 120, maximum: 180 },
+  Gardening: { basis: 'hourly', minimum: 100, maximum: 150 },
+  'Loading/unloading': { basis: 'daily', minimum: 600, maximum: 900 },
+  'General helper': { basis: 'daily', minimum: 550, maximum: 750 },
+  'Skilled maintenance': { basis: 'hourly', minimum: 150, maximum: 250 },
+  'Deep cleaning': { basis: 'per_task', minimum: 500, maximum: 1200 },
+  Other: { basis: 'hourly', minimum: 150, maximum: null },
+}
+
+function getPayoutUnit(basis) {
+  if (basis === 'daily') return 'day'
+  if (basis === 'per_task') return 'task'
+  return 'hour'
+}
 
 function todayAsInputValue() {
   const date = new Date()
@@ -51,6 +64,8 @@ function TaskCreation({
     isSelectingDifferentLocation
     || (!defaultLocation && !isLocationPickerClosed)
   )
+  const payoutPolicy = PAYOUT_POLICIES[form.category]
+  const payoutUnit = payoutPolicy ? getPayoutUnit(payoutPolicy.basis) : ''
 
   useEffect(() => {
     if (!isLoggedIn) return undefined
@@ -78,7 +93,14 @@ function TaskCreation({
   }, [isLoggedIn, onLocationSelected])
 
   const updateForm = (field) => (event) => {
-    setForm((current) => ({ ...current, [field]: event.target.value }))
+    const value = event.target.value
+    setForm((current) => ({
+      ...current,
+      [field]: value,
+      ...(field === 'category'
+        ? { budget: value ? String(PAYOUT_POLICIES[value].minimum) : '' }
+        : {}),
+    }))
     setError('')
   }
 
@@ -183,26 +205,34 @@ function TaskCreation({
             </label>
             <label>
               Preferred time
-              <select value={form.required_time} onChange={updateForm('required_time')} required>
-                <option value="">Choose a time</option>
-                {TIME_SLOTS.map((slot) => (
-                  <option value={slot} key={slot}>{slot}</option>
-                ))}
-              </select>
+              <input
+                type="time"
+                value={form.required_time}
+                onChange={updateForm('required_time')}
+                required
+              />
             </label>
             <label>
-              Budget (Rs.)
+              Budget (Rs./{payoutUnit || 'unit'})
               <input
                 type="number"
                 inputMode="decimal"
                 value={form.budget}
                 onChange={updateForm('budget')}
                 required
-                min="1"
-                max="10000000"
+                min={payoutPolicy?.minimum ?? 1}
+                max={payoutPolicy?.maximum ?? 10000000}
                 step="1"
-                placeholder="e.g. 750"
+                placeholder={payoutPolicy?.minimum ?? '150'}
               />
+              {payoutPolicy && (
+                <small className="ks-task-creation__budget-hint">
+                  {payoutPolicy.maximum
+                    ? `Choose Rs. ${payoutPolicy.minimum}-${payoutPolicy.maximum} per ${payoutUnit}. `
+                    : `Minimum Rs. ${payoutPolicy.minimum} per ${payoutUnit}. `}
+                  Final payout is based on verified task duration.
+                </small>
+              )}
             </label>
           </div>
 

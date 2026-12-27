@@ -1,7 +1,31 @@
 from datetime import date
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    FiniteFloat,
+    field_validator,
+    model_validator,
+)
+
+TASK_PAYOUT_POLICIES = {
+    "House cleaning": {"basis": "hourly", "minimum": 100, "maximum": 150},
+    "Cooking": {"basis": "hourly", "minimum": 120, "maximum": 180},
+    "Gardening": {"basis": "hourly", "minimum": 100, "maximum": 150},
+    "Loading/unloading": {"basis": "daily", "minimum": 600, "maximum": 900},
+    "General helper": {"basis": "daily", "minimum": 550, "maximum": 750},
+    "Skilled maintenance": {"basis": "hourly", "minimum": 150, "maximum": 250},
+    "Deep cleaning": {"basis": "per_task", "minimum": 500, "maximum": 1200},
+    "Other": {"basis": "hourly", "minimum": 150, "maximum": None},
+    "Home cleaning": {"basis": "hourly", "minimum": 100, "maximum": 150},
+    "Cooking assistance": {"basis": "hourly", "minimum": 120, "maximum": 180},
+    "Garden maintenance": {"basis": "hourly", "minimum": 100, "maximum": 150},
+    "Plumbing": {"basis": "hourly", "minimum": 150, "maximum": 250},
+    "Electrical": {"basis": "hourly", "minimum": 150, "maximum": 250},
+    "Carpentry": {"basis": "hourly", "minimum": 150, "maximum": 250},
+}
 
 
 class GeoJSONPoint(BaseModel):
@@ -63,6 +87,14 @@ class TaskCreate(BaseModel):
     title: str = Field(min_length=3, max_length=120)
     description: str = Field(min_length=10, max_length=3000)
     category: Literal[
+        "House cleaning",
+        "Cooking",
+        "Gardening",
+        "Loading/unloading",
+        "General helper",
+        "Skilled maintenance",
+        "Deep cleaning",
+        "Other",
         "Home cleaning",
         "Cooking assistance",
         "Garden maintenance",
@@ -71,11 +103,7 @@ class TaskCreate(BaseModel):
         "Carpentry",
     ]
     required_date: date
-    required_time: Literal[
-        "Morning (8:00 AM - 12:00 PM)",
-        "Afternoon (12:00 PM - 4:00 PM)",
-        "Evening (4:00 PM - 8:00 PM)",
-    ]
+    required_time: str = Field(pattern=r"^(?:[01]\d|2[0-3]):[0-5]\d$")
     budget: FiniteFloat = Field(gt=0, le=10_000_000)
     location: GeoJSONPoint
     address: str = Field(min_length=3, max_length=300)
@@ -86,6 +114,26 @@ class TaskCreate(BaseModel):
         if isinstance(budget, bool) or not isinstance(budget, (int, float)):
             raise ValueError("Budget must be a number.")
         return budget
+
+    @model_validator(mode="after")
+    def validate_payout_rate(self):
+        policy = TASK_PAYOUT_POLICIES[self.category]
+        unit = {
+            "hourly": "hour",
+            "daily": "day",
+            "per_task": "task",
+        }[policy["basis"]]
+        if self.budget < policy["minimum"]:
+            raise ValueError(
+                f"Payout for {self.category} must be at least "
+                f"Rs. {policy['minimum']} per {unit}."
+            )
+        maximum = policy["maximum"]
+        if maximum is not None and self.budget > maximum:
+            raise ValueError(
+                f"Payout for {self.category} cannot exceed Rs. {maximum} per {unit}."
+            )
+        return self
 
     @field_validator("required_date")
     @classmethod

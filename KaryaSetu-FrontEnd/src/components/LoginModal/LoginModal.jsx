@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import karyaSetuLogo from '../../assets/karyasetu-logo.png'
 import loginArrowIcon from '../../assets/login-arrow.svg'
 import passwordVisibilityIcon from '../../assets/login-eye.svg'
@@ -16,10 +16,14 @@ function LoginModal({
 }) {
   const [mode, setMode] = useState('login')
   const [isPasswordVisible, setIsPasswordVisible] = useState(false)
+  const [isResetPasswordVisible, setIsResetPasswordVisible] = useState(false)
+  const [isConfirmResetPasswordVisible, setIsConfirmResetPasswordVisible] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [resetEmail, setResetEmail] = useState('')
+  const [resetCode, setResetCode] = useState(Array(6).fill(''))
+  const resetCodeInputs = useRef([])
   const [resendCooldown, setResendCooldown] = useState(0)
   const [resendCount, setResendCount] = useState(0)
 
@@ -45,7 +49,48 @@ function LoginModal({
     setMode('login')
     setError('')
     setNotice('')
+    setResetCode(Array(6).fill(''))
     setResendCooldown(0)
+  }
+
+  const handleResetCodeChange = (index, value) => {
+    const digits = value.replace(/\D/g, '')
+    const nextCode = [...resetCode]
+
+    if (!digits) {
+      nextCode[index] = ''
+      setResetCode(nextCode)
+      return
+    }
+
+    digits.slice(0, 6 - index).split('').forEach((digit, offset) => {
+      nextCode[index + offset] = digit
+    })
+    setResetCode(nextCode)
+    resetCodeInputs.current[Math.min(index + digits.length, 5)]?.focus()
+  }
+
+  const handleResetCodePaste = (event, index) => {
+    event.preventDefault()
+    const digits = event.clipboardData.getData('text').replace(/\D/g, '')
+    if (!digits) return
+
+    const nextCode = [...resetCode]
+    digits.slice(0, 6 - index).split('').forEach((digit, offset) => {
+      nextCode[index + offset] = digit
+    })
+    setResetCode(nextCode)
+    resetCodeInputs.current[Math.min(index + digits.length, 5)]?.focus()
+  }
+
+  const handleResetCodeKeyDown = (event, index) => {
+    if (event.key === 'Backspace' && !resetCode[index] && index > 0) {
+      resetCodeInputs.current[index - 1]?.focus()
+    } else if (event.key === 'ArrowLeft' && index > 0) {
+      resetCodeInputs.current[index - 1]?.focus()
+    } else if (event.key === 'ArrowRight' && index < 5) {
+      resetCodeInputs.current[index + 1]?.focus()
+    }
   }
 
   const handleSubmit = async (event) => {
@@ -54,6 +99,10 @@ function LoginModal({
     setNotice('')
 
     const values = new FormData(event.currentTarget)
+    if (mode === 'reset' && resetCode.some((digit) => !/^\d$/.test(digit))) {
+      setError('Enter the 6-digit reset code.')
+      return
+    }
     if (
       mode === 'reset'
       && values.get('password') !== values.get('confirmPassword')
@@ -68,6 +117,7 @@ function LoginModal({
         const email = String(values.get('email')).trim()
         const result = await requestPasswordReset(email)
         setResetEmail(email)
+        setResetCode(Array(6).fill(''))
         setResendCount(0)
         setResendCooldown(60)
         setNotice(result.message)
@@ -75,10 +125,11 @@ function LoginModal({
       } else if (mode === 'reset') {
         const result = await resetPassword(
           resetEmail,
-          String(values.get('code')).trim(),
+          resetCode.join(''),
           String(values.get('password')),
         )
         setNotice(result.message)
+        setResetCode(Array(6).fill(''))
         setMode('login')
         setResendCooldown(0)
       } else {
@@ -103,6 +154,7 @@ function LoginModal({
     try {
       const result = await requestPasswordReset(resetEmail)
       setNotice(result.message)
+      setResetCode(Array(6).fill(''))
       setResendCount((count) => count + 1)
       setResendCooldown(60)
     } catch (requestError) {
@@ -195,20 +247,31 @@ function LoginModal({
 
           {mode === 'reset' && (
             <>
-              <label className="ks-login-modal__field">
+              <div className="ks-login-modal__field">
                 <span>6-digit email code</span>
-                <input
-                  type="text"
-                  name="code"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  pattern="[0-9]{6}"
-                  minLength={6}
-                  maxLength={6}
-                  required
-                  autoFocus
-                />
-              </label>
+                <div className="ks-login-modal__code-inputs" role="group" aria-label="6-digit password reset code">
+                  {resetCode.map((digit, index) => (
+                    <input
+                      key={index}
+                      ref={(element) => {
+                        resetCodeInputs.current[index] = element
+                      }}
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete={index === 0 ? 'one-time-code' : 'off'}
+                      maxLength={index === 0 ? 6 : 1}
+                      pattern="[0-9]"
+                      value={digit}
+                      aria-label={`Reset code digit ${index + 1}`}
+                      onChange={(event) => handleResetCodeChange(index, event.target.value)}
+                      onPaste={(event) => handleResetCodePaste(event, index)}
+                      onKeyDown={(event) => handleResetCodeKeyDown(event, index)}
+                      required
+                      autoFocus={index === 0}
+                    />
+                  ))}
+                </div>
+              </div>
               <button
                 type="button"
                 className="ks-login-modal__text-action ks-login-modal__forgot-action"
@@ -223,28 +286,50 @@ function LoginModal({
               </button>
               <div className="ks-login-modal__field">
                 <label htmlFor="ks-reset-password">New password</label>
-                <input
-                  id="ks-reset-password"
-                  type={isPasswordVisible ? 'text' : 'password'}
-                  name="password"
-                  autoComplete="new-password"
-                  minLength={8}
-                  maxLength={128}
-                  required
-                  autoFocus
-                />
+                <span className="ks-login-modal__password-wrap">
+                  <input
+                    id="ks-reset-password"
+                    type={isResetPasswordVisible ? 'text' : 'password'}
+                    name="password"
+                    autoComplete="new-password"
+                    minLength={8}
+                    maxLength={128}
+                    required
+                  />
+                  <button
+                    type="button"
+                    className="ks-login-modal__password-toggle"
+                    aria-label={isResetPasswordVisible ? 'Hide new password' : 'Show new password'}
+                    aria-pressed={isResetPasswordVisible}
+                    onClick={() => setIsResetPasswordVisible((visible) => !visible)}
+                  >
+                    <img src={passwordVisibilityIcon} alt="" />
+                  </button>
+                </span>
               </div>
-              <label className="ks-login-modal__field">
-                <span>Confirm new password</span>
-                <input
-                  type={isPasswordVisible ? 'text' : 'password'}
-                  name="confirmPassword"
-                  autoComplete="new-password"
-                  minLength={8}
-                  maxLength={128}
-                  required
-                />
-              </label>
+              <div className="ks-login-modal__field">
+                <label htmlFor="ks-confirm-reset-password">Confirm new password</label>
+                <span className="ks-login-modal__password-wrap">
+                  <input
+                    id="ks-confirm-reset-password"
+                    type={isConfirmResetPasswordVisible ? 'text' : 'password'}
+                    name="confirmPassword"
+                    autoComplete="new-password"
+                    minLength={8}
+                    maxLength={128}
+                    required
+                  />
+                  <button
+                    type="button"
+                    className="ks-login-modal__password-toggle"
+                    aria-label={isConfirmResetPasswordVisible ? 'Hide confirmed password' : 'Show confirmed password'}
+                    aria-pressed={isConfirmResetPasswordVisible}
+                    onClick={() => setIsConfirmResetPasswordVisible((visible) => !visible)}
+                  >
+                    <img src={passwordVisibilityIcon} alt="" />
+                  </button>
+                </span>
+              </div>
             </>
           )}
 

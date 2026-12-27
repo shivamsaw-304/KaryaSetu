@@ -2,18 +2,14 @@ import { useState } from 'react'
 import './BookTaskForm.css'
 
 const SERVICE_OPTIONS = [
-  'Home cleaning',
-  'Cooking assistance',
-  'Garden maintenance',
-  'Plumbing',
-  'Electrical',
-  'Carpentry',
-]
-
-const TIME_OPTIONS = [
-  'Morning (8:00 AM - 12:00 PM)',
-  'Afternoon (12:00 PM - 4:00 PM)',
-  'Evening (4:00 PM - 8:00 PM)',
+  'House cleaning',
+  'Cooking',
+  'Gardening',
+  'Loading/unloading',
+  'General helper',
+  'Skilled maintenance',
+  'Deep cleaning',
+  'Other',
 ]
 
 function BookTaskForm({ isLoggedIn = false, onSubmit }) {
@@ -114,9 +110,7 @@ function BookTaskForm({ isLoggedIn = false, onSubmit }) {
           <div className="ks-booking-form__select-wrap">
             <select
               id="ks-time"
-              classNagit add .
-git rebase --continue              id="ks-time"me={`ks-booking-form__control ks-booking-form__select${
-  
+              className={`ks-booking-form__control ks-booking-form__select${
                 formData.preferredTime ? ' has-value' : ''
               }`}
               value={formData.preferredTime}

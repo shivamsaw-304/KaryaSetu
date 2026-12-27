@@ -2,6 +2,7 @@ import hashlib
 import hmac
 import secrets
 from datetime import datetime, timedelta, timezone
+from math import ceil, isfinite
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -9,7 +10,7 @@ from pymongo.errors import DuplicateKeyError
 
 from app.core.auth import JWT_SECRET, get_current_user, require_role
 from app.databse.connection import database
-from app.schemas.geo import TaskCreate, TaskOtpSubmission
+from app.schemas.geo import TASK_PAYOUT_POLICIES, TaskCreate, TaskOtpSubmission
 from app.services.notification_service import (
     task_accepted_notification,
     task_cancelled_notification,
@@ -28,6 +29,12 @@ TASK_OTP_MAX_ATTEMPTS = 5
 def _task_otp_hash(task_id: str, phase: str, otp: str):
     message = f"{task_id}:{phase}:{otp}".encode("utf-8")
     return hmac.new(JWT_SECRET.encode("utf-8"), message, hashlib.sha256).hexdigest()
+
+
+def _datetime_iso(value: datetime):
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+    return value.isoformat()
 
 
 def _generate_task_otp(task_id: str, current_user: dict, phase: str):
@@ -134,6 +141,55 @@ def _verify_task_otp(
         )
 
     transition_time = datetime.now(timezone.utc)
+    update_fields = {
+        "status": next_status,
+        "started_at" if phase == "start" else "completed_at": transition_time,
+    }
+    if phase == "completion" and task.get("payout_basis") in {
+        "hourly",
+        "daily",
+        "per_task",
+    }:
+        started_at = task.get("started_at")
+        payout_rate = task.get("payout_rate")
+        policy = TASK_PAYOUT_POLICIES.get(task.get("category"))
+        if (
+            not isinstance(started_at, datetime)
+            or policy is None
+            or policy["basis"] != task.get("payout_basis")
+            or isinstance(payout_rate, bool)
+            or not isinstance(payout_rate, (int, float))
+            or not isfinite(payout_rate)
+            or payout_rate <= 0
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="The task is missing valid payout details.",
+            )
+        if started_at.tzinfo is None:
+            started_at = started_at.replace(tzinfo=timezone.utc)
+        elapsed_seconds = (transition_time - started_at).total_seconds()
+        if elapsed_seconds < 0:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="The task start time is invalid.",
+            )
+        duration_seconds = ceil(elapsed_seconds)
+        billable_units = {
+            "hourly": max(1, ceil(duration_seconds / 3600)),
+            "daily": max(1, ceil(duration_seconds / (8 * 3600))),
+            "per_task": 1,
+        }[task["payout_basis"]]
+        update_fields.update({
+            "duration_seconds": duration_seconds,
+            "billable_units": billable_units,
+            "total_payout": round(payout_rate * billable_units, 2),
+        })
+        if task["payout_basis"] == "hourly":
+            update_fields["billable_hours"] = billable_units
+        elif task["payout_basis"] == "daily":
+            update_fields["billable_days"] = billable_units
+
     update_result = tasks_collection.update_one(
         {
             "task_id": task_id,
@@ -144,10 +200,7 @@ def _verify_task_otp(
             attempts_field: {"$lt": TASK_OTP_MAX_ATTEMPTS},
         },
         {
-            "$set": {
-                "status": next_status,
-                "started_at" if phase == "start" else "completed_at": transition_time,
-            },
+            "$set": update_fields,
             "$unset": {
                 hash_field: "",
                 expiry_field: "",
@@ -175,6 +228,21 @@ def _task_response(task: dict, viewer: dict):
         "status": task["status"],
         "created_at": task["created_at"].isoformat(),
     }
+    for timestamp_field in ("started_at", "completed_at"):
+        timestamp = task.get(timestamp_field)
+        if isinstance(timestamp, datetime):
+            response[timestamp_field] = _datetime_iso(timestamp)
+    for payout_field in (
+        "payout_basis",
+        "payout_rate",
+        "duration_seconds",
+        "billable_hours",
+        "billable_days",
+        "billable_units",
+        "total_payout",
+    ):
+        if payout_field in task:
+            response[payout_field] = task[payout_field]
     if viewer["role"] == "client":
         response.update({
             "address": task["address"],
@@ -222,6 +290,8 @@ def create_task(
         "required_date": details.required_date.isoformat(),
         "required_time": details.required_time,
         "budget": details.budget,
+        "payout_basis": TASK_PAYOUT_POLICIES[details.category]["basis"],
+        "payout_rate": details.budget,
         "location": location,
         "address": details.address.strip(),
         "status": "open",

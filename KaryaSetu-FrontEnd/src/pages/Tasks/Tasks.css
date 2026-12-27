@@ -154,6 +154,11 @@
   overflow-wrap: anywhere;
 }
 
+.ks-task-detail__timer {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
 .ks-task-detail__accept {
   background: #ff782e;
   color: #172b4d;
