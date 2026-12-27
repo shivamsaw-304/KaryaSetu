@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import passwordVisibilityIcon from '../../assets/login-eye.svg'
 import {
   registerProfile,
@@ -18,6 +18,8 @@ function SignupModal({ onClose, onSubmit, onSignIn }) {
   const [registrationSessionId, setRegistrationSessionId] = useState('')
   const [pendingEmail, setPendingEmail] = useState('')
   const [resendCooldown, setResendCooldown] = useState(0)
+  const [verificationCode, setVerificationCode] = useState(Array(6).fill(''))
+  const verificationCodeInputs = useRef([])
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -37,6 +39,46 @@ function SignupModal({ onClose, onSubmit, onSignIn }) {
     return () => window.clearTimeout(timer)
   }, [resendCooldown])
 
+  const handleVerificationCodeChange = (index, value) => {
+    const digits = value.replace(/\D/g, '')
+    const nextCode = [...verificationCode]
+
+    if (!digits) {
+      nextCode[index] = ''
+      setVerificationCode(nextCode)
+      return
+    }
+
+    digits.slice(0, 6 - index).split('').forEach((digit, offset) => {
+      nextCode[index + offset] = digit
+    })
+    setVerificationCode(nextCode)
+    verificationCodeInputs.current[Math.min(index + digits.length, 5)]?.focus()
+  }
+
+  const handleVerificationCodePaste = (event, index) => {
+    event.preventDefault()
+    const digits = event.clipboardData.getData('text').replace(/\D/g, '')
+    if (!digits) return
+
+    const nextCode = [...verificationCode]
+    digits.slice(0, 6 - index).split('').forEach((digit, offset) => {
+      nextCode[index + offset] = digit
+    })
+    setVerificationCode(nextCode)
+    verificationCodeInputs.current[Math.min(index + digits.length, 5)]?.focus()
+  }
+
+  const handleVerificationCodeKeyDown = (event, index) => {
+    if (event.key === 'Backspace' && !verificationCode[index] && index > 0) {
+      verificationCodeInputs.current[index - 1]?.focus()
+    } else if (event.key === 'ArrowLeft' && index > 0) {
+      verificationCodeInputs.current[index - 1]?.focus()
+    } else if (event.key === 'ArrowRight' && index < 5) {
+      verificationCodeInputs.current[index + 1]?.focus()
+    }
+  }
+
   const handleSubmit = async (event) => {
     event.preventDefault()
     setError('')
@@ -45,7 +87,7 @@ function SignupModal({ onClose, onSubmit, onSignIn }) {
     const values = Object.fromEntries(new FormData(event.currentTarget).entries())
     const form = event.currentTarget
 
-    if (registrationSessionId && !/^\d{6}$/.test(String(values.code || '').trim())) {
+    if (registrationSessionId && verificationCode.some((digit) => !/^\d$/.test(digit))) {
       setError('Enter the 6-digit verification code.')
       return
     }
@@ -88,7 +130,7 @@ function SignupModal({ onClose, onSubmit, onSignIn }) {
       if (registrationSessionId) {
         const result = await verifyRegistration(
           registrationSessionId,
-          String(values.code).trim(),
+          verificationCode.join(''),
         )
         onSubmit(
           result.user,
@@ -286,21 +328,32 @@ function SignupModal({ onClose, onSubmit, onSignIn }) {
             </>
           ) : (
             <>
-              <label className="ks-signup-modal__field">
+              <div className="ks-signup-modal__field">
                 <span>Email verification code</span>
-                <input
-                  type="text"
-                  name="code"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  minLength={6}
-                  maxLength={6}
-                  pattern="[0-9]{6}"
-                  title="Enter the 6-digit code sent to your email."
-                  required
-                  autoFocus
-                />
-              </label>
+                <div className="ks-signup-modal__code-inputs" role="group" aria-label="6-digit email verification code">
+                  {verificationCode.map((digit, index) => (
+                    <input
+                      key={index}
+                      ref={(element) => {
+                        verificationCodeInputs.current[index] = element
+                      }}
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete={index === 0 ? 'one-time-code' : 'off'}
+                      maxLength={index === 0 ? 6 : 1}
+                      pattern="[0-9]"
+                      value={digit}
+                      aria-label={`Verification code digit ${index + 1}`}
+                      onChange={(event) => handleVerificationCodeChange(index, event.target.value)}
+                      onPaste={(event) => handleVerificationCodePaste(event, index)}
+                      onKeyDown={(event) => handleVerificationCodeKeyDown(event, index)}
+                      title="Enter a numeric verification code."
+                      required
+                      autoFocus={index === 0}
+                    />
+                  ))}
+                </div>
+              </div>
               <button
                 type="button"
                 className="ks-signup-modal__resend"
@@ -319,7 +372,11 @@ function SignupModal({ onClose, onSubmit, onSignIn }) {
               {notice}
             </p>
           )}
-          {error && <p role="alert">{error}</p>}
+          {error && (
+            <p className="ks-signup-modal__error" role="alert">
+              {error}
+            </p>
+          )}
           <button type="submit" className="ks-signup-modal__submit" disabled={loading}>
             {loading
               ? (isVerifyingEmail ? 'Verifying email...' : 'Sending code...')

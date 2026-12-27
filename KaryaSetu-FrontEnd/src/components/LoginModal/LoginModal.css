@@ -126,6 +126,27 @@
   line-height: 1.5;
 }
 
+.ks-login-modal__code-inputs {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ks-login-modal__code-inputs input {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #ced5e1;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #19243b;
+  font-size: 20px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
 .ks-login-modal__field input:focus {
   outline: 3px solid rgba(54, 92, 219, 0.16);
   border-color: #365cdb;

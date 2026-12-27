@@ -12,6 +12,49 @@ import {
 } from '../../services/api'
 import './Tasks.css'
 
+function formatElapsedDuration(seconds) {
+  const totalSeconds = Math.max(0, Math.floor(seconds))
+  const hours = Math.floor(totalSeconds / 3600)
+  const minutes = Math.floor((totalSeconds % 3600) / 60)
+  const remainingSeconds = totalSeconds % 60
+  return [hours, minutes, remainingSeconds]
+    .map((value) => String(value).padStart(2, '0'))
+    .join(':')
+}
+
+function elapsedSecondsBetween(startedAt, endedAt) {
+  const start = Date.parse(startedAt)
+  const end = typeof endedAt === 'number' ? endedAt : Date.parse(endedAt)
+  if (!Number.isFinite(start) || !Number.isFinite(end)) return null
+  return Math.max(0, Math.floor((end - start) / 1000))
+}
+
+function formatRupees(amount) {
+  return `Rs. ${Number(amount).toLocaleString('en-IN', {
+    maximumFractionDigits: 2,
+  })}`
+}
+
+function getPayoutUnit(basis) {
+  if (basis === 'hourly') return 'hour'
+  if (basis === 'daily') return 'day'
+  if (basis === 'per_task') return 'task'
+  return ''
+}
+
+function getBillableUnits(basis, seconds) {
+  if (basis === 'hourly') return Math.max(1, Math.ceil(seconds / 3600))
+  if (basis === 'daily') return Math.max(1, Math.ceil(seconds / (8 * 3600)))
+  if (basis === 'per_task') return 1
+  return null
+}
+
+function describeBillableUnits(basis, units) {
+  if (basis === 'per_task') return `${units} fixed task amount`
+  const unit = basis === 'daily' ? 'day' : 'hour'
+  return `${units} started ${unit}${units === 1 ? '' : 's'}`
+}
+
 function Tasks({
   role,
   mode,
@@ -38,6 +81,7 @@ function Tasks({
   const [clientOtpExpiry, setClientOtpExpiry] = useState('')
   const [helperOtp, setHelperOtp] = useState('')
   const [error, setError] = useState('')
+  const [timerNow, setTimerNow] = useState(Date.now())
 
   const loadTasks = useCallback(async () => {
     try {
@@ -119,6 +163,34 @@ function Tasks({
       window.clearInterval(timer)
     }
   }, [activeTaskId, activeTaskStatus])
+
+  useEffect(() => {
+    if (selectedTask?.status !== 'in_progress' || !selectedTask.started_at) {
+      return undefined
+    }
+
+    const updateTimer = () => setTimerNow(Date.now())
+    updateTimer()
+    const timer = window.setInterval(updateTimer, 1000)
+    return () => window.clearInterval(timer)
+  }, [selectedTask?.started_at, selectedTask?.status])
+
+  const elapsedEnd = selectedTask?.status === 'completed' && selectedTask.completed_at
+    ? selectedTask.completed_at
+    : timerNow
+  const elapsedSeconds = selectedTask?.duration_seconds
+    ?? (selectedTask?.started_at
+      ? elapsedSecondsBetween(selectedTask.started_at, elapsedEnd)
+      : null)
+  const billableUnits = elapsedSeconds === null
+    ? null
+    : selectedTask?.billable_units ?? getBillableUnits(selectedTask?.payout_basis, elapsedSeconds)
+  const payoutUnit = getPayoutUnit(selectedTask?.payout_basis)
+  const estimatedPayout = payoutUnit
+    && billableUnits !== null
+    && Number.isFinite(Number(selectedTask.payout_rate))
+    ? Number(selectedTask.payout_rate) * billableUnits
+    : null
 
   const openTask = async (taskId) => {
     setError('')
@@ -274,7 +346,37 @@ function Tasks({
             <dl>
               <div><dt>Date</dt><dd>{selectedTask.required_date}</dd></div>
               <div><dt>Time</dt><dd>{selectedTask.required_time}</dd></div>
-              <div><dt>Budget</dt><dd>Rs. {Number(selectedTask.budget).toLocaleString('en-IN')}</dd></div>
+              <div>
+                <dt>{payoutUnit ? `Payout rate (per ${payoutUnit})` : 'Budget'}</dt>
+                <dd>
+                  {formatRupees(selectedTask.payout_rate ?? selectedTask.budget)}
+                  {payoutUnit ? ` / ${payoutUnit}` : ''}
+                </dd>
+              </div>
+              {elapsedSeconds !== null && (
+                <div>
+                  <dt>Task timer</dt>
+                  <dd className="ks-task-detail__timer">
+                    {formatElapsedDuration(elapsedSeconds)}
+                    {selectedTask.status === 'in_progress' ? ' (running)' : ''}
+                  </dd>
+                </div>
+              )}
+              {selectedTask.status === 'in_progress' && estimatedPayout !== null && (
+                <div>
+                  <dt>Current payout estimate</dt>
+                  <dd>
+                    {formatRupees(estimatedPayout)} (
+                    {describeBillableUnits(selectedTask.payout_basis, billableUnits)})
+                  </dd>
+                </div>
+              )}
+              {selectedTask.total_payout !== undefined && (
+                <div>
+                  <dt>Final worker payout</dt>
+                  <dd>{formatRupees(selectedTask.total_payout)}</dd>
+                </div>
+              )}
               {selectedTask.address && (
                 <div><dt>Address</dt><dd>{selectedTask.address}</dd></div>
               )}
@@ -387,7 +489,15 @@ function Tasks({
                   {task.distance_km !== undefined && <p>About {task.distance_km} km away</p>}
                 </div>
                 <div className="ks-task-card__action">
-                  <strong>Rs. {Number(task.budget).toLocaleString('en-IN')}</strong>
+                  <strong>
+                    {formatRupees(task.payout_rate ?? task.budget)}
+                    {getPayoutUnit(task.payout_basis)
+                      ? ` / ${getPayoutUnit(task.payout_basis)}`
+                      : ''}
+                  </strong>
+                  {task.total_payout !== undefined && (
+                    <span>Final payout: {formatRupees(task.total_payout)}</span>
+                  )}
                   <button type="button" onClick={() => openTask(task.task_id)}>View details</button>
                   {canCancel(task) && (
                     <button
