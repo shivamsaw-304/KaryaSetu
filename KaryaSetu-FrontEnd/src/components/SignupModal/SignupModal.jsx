@@ -121,20 +121,46 @@ function SignupModal({ onClose, onSubmit, onSignIn }) {
         <form className="ks-signup-modal__form" onSubmit={handleSubmit}>
           {!isVerifyingEmail ? (
             <>
-              <div className="ks-signup-modal__row ks-signup-modal__name-row">
-                <label className="ks-signup-modal__field">
-                  <span>First Name *</span>
-                  <input name="firstName" placeholder="First name" minLength={2} maxLength={50} required autoFocus />
-                </label>
-                <label className="ks-signup-modal__field">
-                  <span>Middle Name</span>
-                  <input name="middleName" placeholder="Middle name (optional)" maxLength={50} />
-                </label>
-                <label className="ks-signup-modal__field">
-                  <span>Last Name *</span>
-                  <input name="lastName" placeholder="Last name" minLength={2} maxLength={50} required />
-                </label>
-              </div>
+            <div className="ks-signup-modal__row ks-signup-modal__name-row">
+  <label className="ks-signup-modal__field">
+    <span>First Name *</span>
+    <input
+      name="firstName"
+      placeholder="First name"
+      minLength={2}
+      maxLength={50}
+      onInput={(e) => {
+        e.target.value = e.target.value.replace(/[^A-Za-z\s]/g, '');
+      }}
+      required
+      autoFocus
+    />
+  </label>
+  <label className="ks-signup-modal__field">
+    <span>Middle Name</span>
+    <input
+      name="middleName"
+      placeholder="Middle name (optional)"
+      maxLength={50}
+      onInput={(e) => {
+        e.target.value = e.target.value.replace(/[^A-Za-z\s]/g, '');
+      }}
+    />
+  </label>
+  <label className="ks-signup-modal__field">
+    <span>Last Name *</span>
+    <input
+      name="lastName"
+      placeholder="Last name"
+      minLength={2}
+      maxLength={50}
+      onInput={(e) => {
+        e.target.value = e.target.value.replace(/[^A-Za-z\s]/g, '');
+      }}
+      required
+    />
+  </label>
+</div>
               
 
               <div className="ks-signup-modal__row">
