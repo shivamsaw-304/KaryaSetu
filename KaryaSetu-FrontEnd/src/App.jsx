@@ -294,7 +294,7 @@ function App() {
       ) : isHelperUser ? (
         <HelperDashboard
           activeNav={activeNav}
-leki          userName={helperName}
+          userName={helperName}
           onNavChange={handleNavChange}
           onLogout={handleLogout}
           unreadCount={unreadCount}
@@ -304,6 +304,7 @@ leki          userName={helperName}
           notifications={notifications}
           notificationError={notificationError}
           onNotificationClick={openHomeNotification}
+          onTaskClick={openNotificationTask}
         />
       ) : isLoggedIn && activeNav === 'Location' ? (
         <LocationSettings role="client" {...pageProps} />

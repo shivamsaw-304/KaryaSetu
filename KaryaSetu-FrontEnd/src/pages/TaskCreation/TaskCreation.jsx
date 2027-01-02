@@ -14,9 +14,9 @@ const CATEGORIES = [
   'Other',
 ]
 const PAYOUT_POLICIES = {
-  'House cleaning': { basis: 'hourly', minimum: 100, maximum: 150 },
-  Cooking: { basis: 'hourly', minimum: 120, maximum: 180 },
-  Gardening: { basis: 'hourly', minimum: 100, maximum: 150 },
+  'House cleaning': { basis: 'hourly', minimum: 100, maximum: 500 },
+  Cooking: { basis: 'hourly', minimum: 120, maximum: 500 },
+  Gardening: { basis: 'hourly', minimum: 100, maximum: 500 },
   'Loading/unloading': { basis: 'daily', minimum: 600, maximum: 900 },
   'General helper': { basis: 'daily', minimum: 550, maximum: 750 },
   'Skilled maintenance': { basis: 'hourly', minimum: 150, maximum: 250 },

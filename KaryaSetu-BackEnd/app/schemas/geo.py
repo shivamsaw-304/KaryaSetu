@@ -11,12 +11,12 @@ from pydantic import (
 )
 
 TASK_PAYOUT_POLICIES = {
-    "House cleaning": {"basis": "hourly", "minimum": 100, "maximum": 150},
-    "Cooking": {"basis": "hourly", "minimum": 120, "maximum": 180},
-    "Gardening": {"basis": "hourly", "minimum": 100, "maximum": 150},
-    "Loading/unloading": {"basis": "daily", "minimum": 600, "maximum": 900},
-    "General helper": {"basis": "daily", "minimum": 550, "maximum": 750},
-    "Skilled maintenance": {"basis": "hourly", "minimum": 150, "maximum": 250},
+    "House cleaning": {"basis": "hourly", "minimum": 100, "maximum": 500},
+    "Cooking": {"basis": "hourly", "minimum": 120, "maximum": 500},
+    "Gardening": {"basis": "hourly", "minimum": 100, "maximum": 500},
+    "Loading/unloading": {"basis": "daily", "minimum": 600, "maximum": 500},
+    "General helper": {"basis": "daily", "minimum": 550, "maximum": 500},
+    "Skilled maintenance": {"basis": "hourly", "minimum": 150, "maximum": 500},
     "Deep cleaning": {"basis": "per_task", "minimum": 500, "maximum": 1200},
     "Other": {"basis": "hourly", "minimum": 150, "maximum": None},
     "Home cleaning": {"basis": "hourly", "minimum": 100, "maximum": 150},

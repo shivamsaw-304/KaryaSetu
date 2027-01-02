@@ -2,6 +2,26 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000
 const ACCESS_TOKEN_STORAGE_KEY = 'karyasetu_access_token'
 let unauthorizedHandler = null
 
+function formatErrorDetail(detail) {
+  if (typeof detail === 'string') return detail
+  if (Array.isArray(detail)) {
+    return detail.map((item) => {
+      if (typeof item === 'string') return item
+      if (!item || typeof item !== 'object') return String(item)
+      const message = typeof item.msg === 'string' ? item.msg : ''
+      const location = Array.isArray(item.loc)
+        ? item.loc.filter((part) => part !== 'body').join('.')
+        : ''
+      if (message) return location ? `${location}: ${message}` : message
+      return JSON.stringify(item)
+    }).join('; ')
+  }
+  if (detail && typeof detail === 'object') {
+    return typeof detail.msg === 'string' ? detail.msg : JSON.stringify(detail)
+  }
+  return ''
+}
+
 function readStoredToken() {
   try {
     return window.localStorage.getItem(ACCESS_TOKEN_STORAGE_KEY) || null
@@ -46,7 +66,9 @@ async function apiRequest(path, options = {}) {
       setApiAccessToken(null)
       unauthorizedHandler?.()
     }
-    throw new Error(data?.detail || 'The server could not complete your request.')
+    throw new Error(
+      formatErrorDetail(data?.detail) || 'The server could not complete your request.',
+    )
   }
   return data
 }

@@ -1,5 +1,20 @@
 import Navbar from '../../components/Navbar/Navbar'
+import { useEffect, useState } from 'react'
+import { getNearbyTasks } from '../../services/api'
 import './HelperDashboard.css'
+
+function formatRupees(amount) {
+  return `Rs. ${Number(amount).toLocaleString('en-IN', {
+    maximumFractionDigits: 2,
+  })}`
+}
+
+function getPayoutUnit(basis) {
+  if (basis === 'hourly') return 'hour'
+  if (basis === 'daily') return 'day'
+  if (basis === 'per_task') return 'task'
+  return ''
+}
 
 function HelperDashboard({
   activeNav = 'Home',
@@ -13,7 +28,37 @@ function HelperDashboard({
   notifications = [],
   notificationError = '',
   onNotificationClick,
+  onTaskClick,
 }) {
+  const [requestedTasks, setRequestedTasks] = useState([])
+  const [isTasksLoading, setIsTasksLoading] = useState(true)
+  const [requestedTasksError, setRequestedTasksError] = useState('')
+
+  useEffect(() => {
+    let active = true
+
+    const refreshTasks = async () => {
+      try {
+        const response = await getNearbyTasks()
+        if (active) {
+          setRequestedTasks(response.tasks || [])
+          setRequestedTasksError('')
+        }
+      } catch (error) {
+        if (active) setRequestedTasksError(error.message)
+      } finally {
+        if (active) setIsTasksLoading(false)
+      }
+    }
+
+    refreshTasks()
+    const timer = window.setInterval(refreshTasks, 30000)
+    return () => {
+      active = false
+      window.clearInterval(timer)
+    }
+  }, [])
+
   return (
     <div className="helper-dashboard">
       <Navbar
@@ -35,6 +80,69 @@ function HelperDashboard({
         >
           <h1 id="helper-dashboard-heading">Helper Dashboard</h1>
           <p>Discover tasks and manage your accepted work.</p>
+        </section>
+        <section
+          className="helper-dashboard__requested"
+          aria-labelledby="helper-dashboard-requested-heading"
+        >
+          <div className="helper-dashboard__requested-header">
+            <div>
+              <h2 id="helper-dashboard-requested-heading">Requested tasks near you</h2>
+              <p>Review available requests with their task type and price.</p>
+            </div>
+            <button type="button" onClick={() => onNavChange?.('Find Tasks')}>
+              View all tasks
+            </button>
+          </div>
+          {requestedTasksError && (
+            <p className="helper-dashboard__requested-error" role="alert">
+              Could not refresh requested tasks: {requestedTasksError}
+            </p>
+          )}
+          {isTasksLoading ? (
+            <p className="helper-dashboard__requested-empty" role="status">
+              Loading requested tasks...
+            </p>
+          ) : requestedTasks.length === 0 ? (
+            <p className="helper-dashboard__requested-empty">
+              No requested tasks are available near you yet.
+            </p>
+          ) : (
+            <div className="helper-dashboard__requested-list">
+              {requestedTasks.slice(0, 6).map((task) => {
+                const payoutUnit = getPayoutUnit(task.payout_basis)
+                return (
+                  <article
+                    className="helper-dashboard__requested-card"
+                    key={task.task_id}
+                  >
+                    <div>
+                      <span className="helper-dashboard__requested-type">
+                        {task.category}
+                      </span>
+                      <h3>{task.title}</h3>
+                      <p>{task.required_date} · {task.required_time}</p>
+                      {task.distance_km !== undefined && (
+                        <p>About {task.distance_km} km away</p>
+                      )}
+                    </div>
+                    <div className="helper-dashboard__requested-price">
+                      <strong>
+                        {formatRupees(task.payout_rate ?? task.budget)}
+                        {payoutUnit ? ` / ${payoutUnit}` : ''}
+                      </strong>
+                      <button
+                        type="button"
+                        onClick={() => onTaskClick?.(task.task_id)}
+                      >
+                        View task
+                      </button>
+                    </div>
+                  </article>
+                )
+              })}
+            </div>
+          )}
         </section>
         <section
           className="helper-dashboard__notifications"
